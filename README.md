@@ -1,1 +1,3 @@
-# mu-waste-sorting
+# MU Waste Sorting
+
+ส่วนหน้าบ้านสำหรับ GitHub Pages เท่านั้น ไม่มีข้อมูลที่กรอกหรือโค้ดหลังบ้าน

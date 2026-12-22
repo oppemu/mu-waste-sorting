@@ -1,0 +1,106 @@
+/* Native touch feedback. Keep the browser's horizontal back gesture and pinch zoom. */
+html.mu-pull-enabled, html.mu-pull-enabled body { overscroll-behavior-y:contain }
+#mu-pull {
+  position: fixed;
+  z-index: 24;
+  pointer-events: none;
+  top: calc(env(safe-area-inset-top, 0px) + 13px);
+  left: 50%;
+  max-width: 92vw;
+  max-width: calc(100vw - 28px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  display: flex;
+  align-items: center;
+  min-height: 39px;
+  white-space: nowrap;
+  padding: 8px 17px;
+  border: 1px solid var(--rule);
+  border-radius: 99px;
+  background: var(--white);
+  color: var(--accent-text);
+  box-shadow: 0 5px 20px rgba(62,40,140,.14), 0 2px 3px rgba(62,40,140,.06);
+  font-weight: 620;
+  font-size: .91rem;
+  opacity: 0;
+  transform: translate(-50%,-18px) scale(.95);
+  transition: opacity .16s, transform .2s cubic-bezier(.22,.74,.29,1.1);
+}
+#mu-pull.shown { opacity: 1; transform: translate(-50%,var(--pull-y,0px)) }
+#mu-pull.dragging { transition: opacity .12s, color .14s, background .14s }
+#mu-pull[data-phase=ready] { color:#fff; background:#7952f5; border-color:transparent }
+#mu-pull[data-phase=done] { color:var(--green) }
+#mu-pull[data-phase=error], #mu-pull[data-phase=offline] { color:var(--warning); background:var(--cream) }
+#mu-pull[data-phase=busy]::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  margin-right: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--tint);
+  border-top-color: var(--accent);
+  animation: mu-spin .68s linear infinite;
+}
+@keyframes mu-spin { to { transform: rotate(360deg) } }
+
+/* Placeholder dimensions follow the real shortcut grid and input controls. */
+.mu-skeleton, .mu-fields, .mu-keys, .mu-counts { display:grid; min-width:0; gap:14px }
+.mu-skeleton { grid-template-columns:minmax(0,1fr); pointer-events:none }
+.mu-skeleton i {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  height: 54px;
+  background: var(--soft);
+  border: 1px solid var(--rule);
+  border-radius: 17px;
+}
+.mu-skeleton i::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(110deg,transparent 12%,var(--white),transparent 88%);
+  opacity: .8;
+  transform: translateX(-105%);
+  animation: mu-glint 1.55s ease-in-out infinite;
+}
+.mu-fields i, .mu-keys { margin-top: 23px }
+.mu-keys { grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px }
+.mu-keys i { height:46px; border-radius:15px }
+.mu-counts { grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px }
+.mu-counts i { height:98px; border-radius:21px }
+.mu-skeleton .mu-action { background:var(--tint); margin-top:8px; height:56px }
+@keyframes mu-glint { 70%,100% { transform:translateX(105%) } }
+@media (max-height:747px) and (min-width:350px) {
+  .mu-fields { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+}
+
+/* Native dialog focus, backdrop dismissal, Escape and form semantics stay intact. */
+dialog[open] {
+  animation:mu-pop .21s cubic-bezier(.21,.83,.32,1.13);
+  box-shadow:0 19px 70px rgba(32,17,81,.17),0 3px 12px rgba(32,17,81,.06);
+  overscroll-behavior:contain;
+}
+dialog[open]::backdrop { animation:mu-dim .18s ease-out }
+#toast:not([hidden]) { animation:mu-toast .22s cubic-bezier(.17,.82,.27,1.14) }
+body:not([data-role=student]) #toast { bottom:calc(18px + var(--safe-bottom)) }
+@keyframes mu-dim { from { opacity:0 } }
+@keyframes mu-pop { from { opacity:0; transform:translateY(13px) scale(.965) } }
+@keyframes mu-rise { from { opacity:.4; transform:translateY(100%) } }
+@keyframes mu-toast { from { opacity:0; transform:translate(-50%,12px) scale(.96) } }
+@media (max-width:600px) {
+  dialog.sheet[open] {
+    animation:mu-rise .28s cubic-bezier(.18,.8,.24,1);
+    padding-left:env(safe-area-inset-left,0px);
+    padding-right:env(safe-area-inset-right,0px);
+    padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));
+    max-height:calc(100vh - 22px - env(safe-area-inset-top,0px));
+    max-height:calc(100dvh - 22px - env(safe-area-inset-top,0px));
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  #mu-pull, #mu-pull.shown { transform:translateX(-50%); transition:none }
+  .mu-skeleton i::after, #mu-pull[data-phase=busy]::before { display:none }
+  dialog[open], dialog.sheet[open], dialog[open]::backdrop, #toast:not([hidden]) { animation:none }
+}

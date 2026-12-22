@@ -1,0 +1,47 @@
+// Single stroke system. Material drawings are tinted only on the package surface.
+const Icons = (() => {
+  'use strict';
+  const drawings = {
+    brand:'<g fill="currentColor" stroke="none"><path id="a" d="m5.6 7.9 3.2-5.4c.7-1.2 2.4-1.2 3.1 0l2.9 5L12 9.1l-1.6-2.8-2 3.3zM13 1.6h3l3.1 5.3 1.6-.9-1.3 4.9-4.8-1.3 1.7-1z"/><path d="m20.3 11.6 3 5.1c.8 1.4-.2 3-1.7 3h-6v2l-4-3.7 4-3.8v2.1h3.1l-1.5-2.8zM10.2 19.7H3.9c-1.6 0-2.6-1.7-1.8-3L5 11.9 3.1 11l5-1.5 1.5 5-1.8-1-1.6 2.9h4z"/></g>',
+    scale:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M6 8q6-5 12 0l-2.5 4q-3.5-2.5-7 0zM12 11l2-3"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    history:'<path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/>',
+    help:'<path d="M3 20h18M5 17v-5a7 7 0 0 1 14 0v5zM12 1v1M3 4l1.5 1.5M21 4l-1.5 1.5M9 12q0-2 2-3"/>',
+    truck:'<path d="M3 17H2V5h12v12H8m6-9h4l4 5v4h-2m-4 0h-2m1-4h6"/><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="18" r="2.4"/>',
+    check:'<path d="m5 12 4 4L19 6"/>',checkCircle:'<circle cx="12" cy="12" r="9.5"/><path d="m8 12 3 3 5-6"/>',
+    arrow:'<path d="M4 12h16m-7-7 7 7-7 7"/>',chevron:'<path d="m9 6 6 6-6 6"/>',
+    arrowUpRight:'<path d="M6 18 18 6M6 6h12v12"/>',back:'<path d="M20 12H4m7-7-7 7 7 7"/>',
+    pin:'<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/>',
+    calendar:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2M8 17h2"/>',
+    user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 6 0 0 1 16 0v1"/>',
+    camera:'<path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/>',
+    close:'<path d="m6 6 12 12M6 18 18 6"/>',down:'<path d="m6 9 6 6 6-6"/>',
+    sound:'<path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m3-9q6 6 0 12"/>',mute:'<path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/>',
+    refresh:'<path d="M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6m-5 5a8 8 0 0 0 14 4l3-3m0 6v-6h-6"/>',
+    settings:'<circle cx="12" cy="12" r="3"/><path d="m10 2 4 0 1 3 3-1 3 4-2 3v2l2 3-3 4-3-1-1 3h-4l-1-3-3 1-3-4 2-3v-2L3 8l3-4 3 1z"/>',
+    chart:'<path d="M3 3v18h18M8 16v-5m5 5V6m5 10V9"/>',plus:'<path d="M4 12h16M12 4v16"/>',
+    trash:'<path d="M3 6h18M5 6l1 15h12l1-15M9 6V3h6v3M10 10v7m4-7v7"/>',
+    search:'<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',
+    edit:'<path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/>',
+    bell:'<path d="M4 17h16l-2-4V9A6 6 0 0 0 6 9v4zM10 21h4M12 2v1"/>',
+    list:'<path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/>',
+    box:'<path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/>',
+    download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+    alert:'<path d="M12 3 2 21h20zM12 10v4m0 3v.1"/>',
+    send:'<path d="m3 3 19 9-19 9 3-9zM6 12h16"/>',
+    pet:'<g transform="rotate(17 12 12)"><path fill="var(--tint)" d="M9 2h6v3H9zM7 11h10v7H7Z"/><path d="M10 5v1c0 1-3 2-3 5v8q0 3 2.5 3h5q2.5 0 2.5-3v-8c0-3-3-4-3-5V5M10 14h4"/></g>',
+    caps:'<g transform="rotate(-16 12 12)"><path fill="var(--tint)" d="M3 9v6c0 6 18 6 18 0V9"/><ellipse fill="var(--white)" cx="12" cy="9" rx="9" ry="4.6"/><path d="M7 13v5m4-4v5m4-5v5m3-6v4"/></g>',
+    glass:'<path d="M4 3h5v3H4zM5 6v2q-3 2-3 5v7q0 1 1 1h7q1 0 1-1v-7q0-3-3-5V6M2 14h6"/><rect x="13" y="8" width="9" height="13" rx="2" fill="var(--tint)"/><path d="M13 11h9m-9 7h9m-6-4 3 1"/>',
+    straw:'<path fill="var(--tint)" d="M3 3h7l2 2v16H9V6H3z"/><path d="M16 21V7l4-4 2 2-3 3v13zM9 10l3 2m-3 3 3 2m4-5 3 2"/>',
+    paper:'<path fill="var(--tint)" d="m3 5 10-3 6 17-11 3z"/><path fill="var(--white)" d="M8 4h9l4 4v12H8z"/><path d="M16 4v5h5m-10 3h6m-6 4h4"/>',
+    plastic:'<path fill="var(--tint)" d="M4 11h16l-2 9H6z"/><path d="M2 9q0-1 2-1h16q2 0 2 1v2H2zM5 8l2-4h10l2 4M9 14l.5 3m5.5-3-.5 3"/>',
+    skewer:'<g transform="rotate(28 12 12)"><path d="M8 2v20m8-20v20"/><g fill="var(--tint)"><circle cx="8" cy="8" r="3"/><circle cx="8" cy="14" r="3"/></g><rect x="13" y="5" width="6" height="11" rx="2"/></g>',
+    cutlery:'<path fill="var(--tint)" d="M8 12v9H5v-9C0 8 4 2 6.5 2S13 8 8 12z"/><path d="M14 2v7l2 3v9h3v-9l2-3V2m-3.5 0v6"/>',
+    fibre:'<path fill="var(--tint)" d="M2 12q0 4 6 8h8q6-4 6-8z"/><path d="M7 11Q6 4 17 2q1 9-7 9m-2 1 5-6M6 21h12"/>',
+    food:'<path fill="var(--tint)" d="M12 8C2 3-1 16 8 21l4-1 4 1c9-5 6-18-4-13Z"/><path d="M12 8q0-4-4-6m5 4q0-5 6-4-1 5-6 4M7 11q-1 1-1 3"/>',
+    water:'<path fill="var(--tint)" d="M12 2C10 6 5 10 5 15a7 7 0 1 0 14 0c0-5-5-9-7-13Z"/><path d="M8.5 15q0 2.5 2 3"/>',
+    infectious:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M12 9v8M8 13h8M9 2h6"/>',
+    landfill:'<path fill="var(--tint)" d="M9 7 6 2l6 1 6-1-3 5c9 8 9 14 1 14H8C0 21 0 15 9 7Z"/><path d="M8 7h8m-4 0-2 5m3-5 2 3M6 16q0 2 2 2"/>'
+  };
+  return (name, size=22) => '<svg class="ico" aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none">'+(drawings[name==="cap"?"caps":name]||drawings.box)+'</svg>';
+})();

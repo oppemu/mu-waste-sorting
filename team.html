@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>ทีมปฏิบัติงาน · มหาวิทยาลัยมหิดล</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/app.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/app180.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="native.css">
+  <link rel="stylesheet" href="clay.css">
+  <link rel="stylesheet" href="staff.css">
+</head>
+<body data-role="team">
+  <header class="top"><div class="wrap">
+    
+    <div class="wordmark"><span class="mark" aria-hidden="true"></span><div>MU <em>Waste</em><small class="sr-only">มหาวิทยาลัยมหิดล</small></div></div>
+    <div class="tools">
+      <span id="mode">ข้อมูลจำลอง</span>
+      <button type="button" class="action-icon" id="bell" aria-label="การแจ้งเตือน" aria-haspopup="dialog" aria-controls="notifications" title="การแจ้งเตือน">
+        <i data-icon="bell" data-model="bell"></i><b id="bell-count" aria-hidden="true" hidden></b>
+      </button>
+      <button type="button" class="action-icon" id="preferences" aria-label="ตั้งค่าแอป" aria-haspopup="dialog" aria-controls="settings" title="ตั้งค่าแอป"><i data-icon="settings"></i></button>
+    </div>
+  </div></header>
+  <div id="network" role="status" hidden></div>
+  <button id="staff-landscape" class="mascot" type="button" aria-label="มาสคอตกองกายภาพ" title="มาสคอตกองกายภาพ" hidden></button>
+  <main id="staff"></main>
+  <dialog id="notifications" class="sheet" aria-labelledby="notifications-title">
+    <div class="sheet-title"><h2 id="notifications-title">การแจ้งเตือน</h2><button type="button" class="action-icon" data-dismiss aria-label="ปิดการแจ้งเตือน"><i data-icon="close"></i></button></div>
+    <div class="notice-tools">
+      <button type="button" id="notice-all" aria-pressed="true">ทั้งหมด</button>
+      <button type="button" id="notice-unread" aria-pressed="false">ยังไม่อ่าน</button>
+      <button type="button" id="read-all">อ่านทั้งหมด</button>
+    </div>
+    <div id="notice-list"></div>
+  </dialog>
+  <dialog id="settings" class="sheet" aria-labelledby="pref-title">
+    <div class="sheet-title"><h2 id="pref-title">ตั้งค่าแอป</h2><button type="button" class="action-icon" data-dismiss aria-label="ปิดการตั้งค่า"><i data-icon="close"></i></button></div>
+    <div class="pref-row"><span>การเชื่อมต่อ</span><strong id="connection-status"></strong></div>
+    <button type="button" class="pref-row" role="switch" id="night" aria-checked="false">โหมดมืด<span class="switch" aria-hidden="true"></span></button>
+    <button type="button" class="pref-row" role="switch" id="large" aria-checked="false">ตัวอักษรใหญ่<span class="switch" aria-hidden="true"></span></button>
+    <button type="button" class="pref-row" role="switch" id="eco" aria-checked="false">ประหยัดพลังงาน 3D<span class="switch" aria-hidden="true"></span></button>
+    <button type="button" class="pref-row" role="switch" id="haptic" aria-checked="false" hidden>สั่นเมื่อแตะ<span class="switch" aria-hidden="true"></span></button>
+    <button type="button" class="pref-row" id="install"><span class="install-label">ติดตั้งแอป</span><span data-icon="download"></span></button>
+  </dialog>
+  <dialog id="install-info" aria-labelledby="install-title"><div class="sheet-title"><h2 id="install-title">ติดตั้งแอป</h2><button type="button" class="action-icon" data-dismiss aria-label="ปิด"><i data-icon="close"></i></button></div><p id="install-message"></p></dialog>
+  <div id="toast" role="status" hidden></div>
+  <script src="config.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/gh-bridge.js"></script>
+  <script src="js/live.js"></script>
+  <script src="js/staff.js"></script>
+  <script src="js/notices.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/native.js"></script>
+  <script src="js/install.js"></script>
+  <script src="js/graphics.js"></script>
+  <script src="js/enhance.js"></script>
+</body>
+</html>
