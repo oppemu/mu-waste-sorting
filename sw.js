@@ -1,13 +1,13 @@
 // Cache only the static mock. Bump REVISION whenever any file below changes.
 // This worker never caches data returned by an API, handles POSTs or schedules retries.
 'use strict';
-const REVISION = 'v5-student-membership-15';
+const REVISION = 'v5-inline-membership-16';
 const SCOPE = self.registration.scope;
 const PREFIX = 'mu-waste-sorting-shell:' + SCOPE + ':';
 const CACHE = PREFIX + REVISION;
 const appURL = file => new URL(file, SCOPE).href;
 const PAGES = new Set(['index.html', 'team.html', 'admin.html'].map(appURL));
-const VERSIONED = new Set(['config.js?v=20261222-2', 'config.js?v=20261222-4', 'config.js?v=20261222-15', 'js/student-membership.js?v=20261222-15', 'js/gh-bridge.js?v=20261222-4', 'js/app.js?v=20261222-14', 'clay.css?v=20261222-2', 'clay.css?v=20261222-15', 'staff.css?v=20261222-13', 'js/staff.js?v=20261222-13'].map(appURL));
+const VERSIONED = new Set(['config.js?v=20261222-2', 'config.js?v=20261222-4', 'config.js?v=20261222-16', 'js/student-membership.js?v=20261222-16', 'js/gh-bridge.js?v=20261222-16', 'js/app.js?v=20261222-16', 'clay.css?v=20261222-2', 'clay.css?v=20261222-16', 'staff.css?v=20261222-13', 'js/staff.js?v=20261222-13'].map(appURL));
 const STATIC = new Set([
   ...VERSIONED,
   ...PAGES,
@@ -15,7 +15,7 @@ const STATIC = new Set([
     'cutlery','fibre','food','water','landfill'].map(id => appURL('models/'+id+'.glb')),
   ...['styles.css', 'staff.css', 'manifest.webmanifest',
     'js/icons.js', 'js/common.js',
-    'js/gh-bridge.js', 'js/live.js', 'js/staff.js', 'js/notices.js', 'js/app.js', 'js/install.js',
+    'js/gh-bridge.js?v=20261222-16', 'js/live.js', 'js/staff.js', 'js/notices.js', 'js/app.js', 'js/install.js',
     'assets/Anuphan.ttf', 'assets/Mali-Bold.ttf', 'assets/physical-environment-logo.png', 'js/header-mascot.js', 'js/student-menu.js', 'config.js', 'native.css', 'clay.css', 'js/native.js', 'js/clay.min.js', 'js/enhance.js', 'js/graphics.js', 'assets/landscape.svg', 'assets/app.svg',
     'assets/app180.png', 'assets/app192.png', 'assets/app512.png'].map(appURL)
 ]);

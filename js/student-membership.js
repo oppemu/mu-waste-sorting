@@ -1,65 +1,89 @@
 (() => {
  'use strict';
- const node=id=>document.getElementById(id);
- const lobby=node('membership-lobby'), sheet=node('member-entry');
- if(!lobby||!sheet)return;
- const login='mu-waste:member:v1', proofKey=login+':handoff';
- const hex64=/^[0-9a-f]{64}$/;
- function get(k){try{return JSON.parse(sessionStorage.getItem(k)||'null');}catch{return null;}}
- function put(k,v){try{if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,JSON.stringify(v));return true;}catch{return false;}}
- function status(el,message){node(el).textContent=message;}
- function active(){const s=get(login);return s?.member===true&&Number.isFinite(s.until)&&s.until>Date.now();}
- function enter(){
+ const el=id=>document.getElementById(id);
+ const lobby=el('membership-lobby'), form=el('member-entry');
+ if(!lobby||!form)return;
+ const key='mu-waste:inline-session:v1', pattern=/^[0-9a-f]{64}$/;
+ let session=null, challenge='', intent='login', ready=false, busy=false;
+ try{session=JSON.parse(sessionStorage.getItem(key)||'null');}catch{}
+ function save(value){
+  session=value;
+  try{if(value)sessionStorage.setItem(key,JSON.stringify(value));else sessionStorage.removeItem(key);}catch{}
+ }
+ function token(){
+  return typeof session?.token==='string'&&pattern.test(session.token)&&session.expiresAt>Date.now()?session.token:'';
+ }
+ window.MUMemberToken=token;
+ function err(message=''){el('member-entry-error').textContent=message;}
+ function report(){
   document.body.dataset.studentEntry='report';
-  lobby.hidden=true;
-  node('member-active').hidden=!active();
-  if(sheet.open)sheet.close();
-  node('student').scrollTop=0;
+  lobby.hidden=true;form.hidden=true;el('member-active').hidden=false;
+  el('student').scrollTop=0;
+  if(!ready){ready=true;window.dispatchEvent(new Event('mu-member-verified'));}
  }
- async function googleMembership(register, where){
-  const config=window.MU_MEMBER_URL||window.MU_GAS_URL;
-  const key='^https://script\\.google\\.com/(?:a/macros/mahidol\\.ac\\.th/|macros/)s/[A-Za-z0-9_-]+/exec$';
-  if(!new RegExp(key).test(config||'')||!window.crypto?.subtle){
-   status(where,'ยังไม่พร้อมเข้าสมาชิก เข้าโดยไม่ลงทะเบียนได้');return;
-  }
+ function lock(){
+  save(null);
+  if(ready){location.reload();return;}
+  document.body.dataset.studentEntry='lobby';
+  form.hidden=true;lobby.hidden=false;el('member-active').hidden=true;
+ }
+ window.MUMemberExpired=lock;
+ function open(which){
+  if(busy)return;
+  intent=which;challenge='';
+  form.reset();
+  el('member-email').readOnly=false;
+  el('member-verify-fields').hidden=true;
+  el('member-code').required=false;
+  el('member-id-wrap').hidden=true;
+  el('member-student-id').required=false;
+  el('member-entry-title').textContent=which==='register'?'ลงทะเบียนใช้งาน':'เข้าใช้งาน';
+  el('member-submit').textContent='ส่งรหัสยืนยัน';
+  el('member-switch').hidden=true;
+  err();lobby.hidden=true;form.hidden=false;
+  el('member-email').focus();
+ }
+ el('open-sorter').addEventListener('click',()=>open('login'));
+ el('enroll-sorter').addEventListener('click',()=>open('register'));
+ el('member-entry-close').addEventListener('click',()=>{if(!busy){form.hidden=true;lobby.hidden=false;}});
+ el('member-switch').addEventListener('click',()=>{const email=el('member-email').value;open('register');el('member-email').value=email;});
+ el('member-logout').addEventListener('click',async ()=>{
+  const memberToken=token();save(null);
+  try{if(memberToken)await SortingBridge.call('memberLogout',{memberToken});}catch{}
+  location.reload();
+ });
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(busy)return;
+  busy=true;el('member-submit').disabled=true;err();
   try{
-   const verifier=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
-   const challenge=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))),n=>n.toString(16).padStart(2,'0')).join('');
-   const hint=new URLSearchParams(location.search), keep={};
-   for(const k of ['event','point','v']){const v=hint.get(k);if(v&&/^[a-zA-Z0-9-]{1,64}$/.test(v))keep[k]=v;}
-   if(!put(proofKey,{verifier,deadline:Date.now()+900000,keep})){
-    status(where,'เบราว์เซอร์นี้ไม่เก็บเซสชัน กรุณาใช้หน้าเว็บปกติหรือเข้าโดยไม่ลงทะเบียน');return;
+   if(!challenge){
+    const r=await SortingBridge.call('memberStart',{email:el('member-email').value,intent});
+    if(!pattern.test(r?.challenge||''))throw Error('ยังส่งรหัสไม่ได้ กรุณาลองใหม่');
+    challenge=r.challenge;
+    el('member-email').readOnly=true;
+    el('member-verify-fields').hidden=false;
+    el('member-code').required=true;
+    const student=r.student===true&&intent==='register';
+    el('member-id-wrap').hidden=!student;el('member-student-id').required=student;
+    el('member-submit').textContent='ยืนยันรหัส';
+    el('member-code').focus();
+   }else{
+    const r=await SortingBridge.call('memberFinish',{challenge,code:el('member-code').value,studentId:el('member-student-id').value});
+    if(r?.registerRequired===true){
+     err('อีเมลนี้ยังไม่อยู่ในทะเบียน กรุณาลงทะเบียนใช้งานก่อน');
+     el('member-switch').hidden=false;return;
+    }
+    if(!pattern.test(r?.token||'')||!Number.isFinite(r.expiresAt))throw Error('ยังยืนยันบัญชีไม่ได้ กรุณาลองใหม่');
+    save({token:r.token,expiresAt:r.expiresAt});report();
    }
-   const url=new URL(config);
-   url.searchParams.set('mode','member');
-   url.searchParams.set('intent',register?'register':'login');
-   url.searchParams.set('challenge',challenge);
-   location.assign(url.href);
-  }catch{status(where,'ยังเปิดหน้าลงทะเบียนไม่ได้ กรุณาลองอีกครั้ง');}
+  }catch(e){err(e?.message||'ระบบไม่พร้อม กรุณาลองใหม่');}
+  finally{busy=false;el('member-submit').disabled=false;}
+ });
+ if(token()){
+  el('member-lobby-error').textContent='กำลังตรวจบัญชีมหิดล…';
+  el('open-sorter').disabled=true;el('enroll-sorter').disabled=true;
+  SortingBridge.call('memberSession',{memberToken:token()}).then(r=>{if(r?.member===true)report();else lock();},lock)
+   .finally(()=>{el('member-lobby-error').textContent='';el('open-sorter').disabled=false;el('enroll-sorter').disabled=false;});
  }
- async function redeem(){
-  const ticket=new URLSearchParams(location.hash.slice(1)).get('mu-member');
-  if(!ticket)return;
-  const saved=get(proofKey);
-  const clean=new URL(location.href);
-  clean.hash='';
-  if(saved?.keep)for(const k of ['event','point','v'])if(typeof saved.keep[k]==='string'&&/^[a-zA-Z0-9-]{1,64}$/.test(saved.keep[k]))clean.searchParams.set(k,saved.keep[k]);
-  history.replaceState(null,'',clean.href);
-  if(!saved||Date.now()>saved.deadline||!hex64.test(ticket)||!hex64.test(saved.verifier)){
-   put(proofKey,null);status('member-lobby-error','ลิงก์ยืนยันบัญชีหมดอายุ กรุณาเริ่มใหม่');return;
-  }
-  try{
-   const r=await SortingBridge.call('memberRedeem',{ticket,verifier:saved.verifier});
-   put(proofKey,null);
-   if(r?.member!==true)throw Error('not member');
-   if(!put(login,{member:true,until:Date.now()+8*60*60*1000}))throw Error('storage unavailable');
-   enter();
-  }catch{status('member-lobby-error','ยังยืนยันบัญชีไม่ได้ ลองใหม่หรือเข้าโดยไม่ลงทะเบียน');}
- }
- node('open-sorter').addEventListener('click',()=>active()?enter():sheet.showModal());
- node('enroll-sorter').addEventListener('click',()=>googleMembership(true,'member-lobby-error'));
- node('signin-sorter').addEventListener('click',()=>googleMembership(false,'member-entry-error'));
- node('guest-sorter').addEventListener('click',()=>{put(login,null);enter();});
- node('member-entry-close').addEventListener('click',()=>sheet.close());
- redeem();
 })();

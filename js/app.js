@@ -768,5 +768,7 @@
       setInterval(readRequests,3000);
     }catch(e){show('fatal',true);text('fatal','เปิดแบบฟอร์มไม่ได้ · '+e.message);text('open','ยังไม่พร้อม');}
   }
-  start();
+  if(sortingLive && document.getElementById('membership-lobby')){
+    window.addEventListener('mu-member-verified',start,{once:true});
+  }else start();
 })();

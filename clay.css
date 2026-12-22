@@ -707,3 +707,12 @@ body.mu-shell[data-student-entry=lobby] :is(#student .hero,#frame,#intake-paused
 #membership-lobby .error:empty,.mu-member-choices .error:empty{display:none}
 .mu-member-choices{display:grid;gap:8px;padding:0 18px 17px}
 .member-active{margin:0 0 6px;width:max-content;max-width:100%;padding:4px 8px;border-radius:8px;background:var(--shell-tint);color:var(--shell-ink);font-size:12px}
+
+#member-entry:not([hidden]),#member-verify-fields:not([hidden]),#member-id-wrap:not([hidden]){display:grid;gap:8px}
+#member-entry{padding:16px;margin:4px 0 12px;border-radius:18px}
+#member-entry h2{margin:0;font:700 24px var(--mu-display-font)}
+#member-entry label{font-weight:700}
+#member-entry input{width:100%;min-width:0;min-height:46px}
+#member-entry .btn{min-height:46px;width:100%}
+#member-entry p{margin:4px 0;line-height:1.5}
+#member-entry p.error:empty,body[data-student-entry=lobby] #member-logout{display:none}

@@ -41,7 +41,11 @@ const SortingBridge = (() => {
         if(!task)return;
         requests.delete(msg.id);clearTimeout(task.timer);
         if(msg.ok===true)task.resolve(msg.data);
-        else task.reject(new Error(typeof msg.error==='string'?msg.error:'ยังไม่ยืนยันผล'));
+        else {
+          const reason=typeof msg.error==='string'?msg.error:'ยังไม่ยืนยันผล';
+          if(task.action!=='memberSession' && reason==='กรุณาเข้าสู่ระบบ MU Waste ใหม่')window.MUMemberExpired?.();
+          task.reject(new Error(reason));
+        }
       }
       window.addEventListener('message',receive);
       frame.src=url.href;document.body.appendChild(frame);
@@ -49,6 +53,12 @@ const SortingBridge = (() => {
     return connection;
   }
   async function call(action,payload) {
+    const accountAction=['memberStart','memberFinish','memberLogout','memberSession'].includes(action);
+    if(student && !accountAction){
+      const memberToken=window.MUMemberToken?.();
+      if(!memberToken){window.MUMemberExpired?.();throw new Error('กรุณาเข้าสู่ระบบ MU Waste ใหม่');}
+      payload={...payload,memberToken};
+    }
     const nonce=await connect();
     const id=String(++serial);
     return new Promise((resolve,reject)=>{
@@ -56,7 +66,7 @@ const SortingBridge = (() => {
         requests.delete(id);
         reject(new Error('ยังไม่ยืนยันผล ลองส่งอีกครั้งด้วยรหัสเดิม'));
       },45000);
-      requests.set(id,{resolve,reject,timer});
+      requests.set(id,{resolve,reject,timer,action});
       peer.postMessage({channel:'mu-waste-v1',nonce,type:'request',id,action,payload},peerOrigin);
     });
   }
