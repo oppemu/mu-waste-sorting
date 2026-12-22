@@ -10,13 +10,13 @@
   <link rel="apple-touch-icon" href="assets/app180.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="native.css">
-  <link rel="stylesheet" href="clay.css?v=20261222-2">
+  <link rel="stylesheet" href="clay.css?v=20261222-6">
 </head>
-<body data-role="student">
+<body data-role="student" class="mu-shell">
   <header class="top"><div class="wrap">
-    <div class="wordmark"><span class="mark" aria-hidden="true"></span><div>MU <em>Waste</em><small class="sr-only">มหาวิทยาลัยมหิดล</small></div></div>
+    <div class="wordmark"><span class="mark" aria-hidden="true"></span><div class="brand-stack"><span>MU <em>Waste</em></span><small>มหาวิทยาลัยมหิดล</small></div></div>
     <div class="tools">
-      <span id="mode">ข้อมูลจำลอง</span>
+      <span id="mode" class="sr-only">ข้อมูลจำลอง</span>
       <button type="button" class="action-icon" id="bell" aria-label="การแจ้งเตือน" aria-haspopup="dialog" aria-controls="notifications" title="การแจ้งเตือน">
         <i data-icon="bell" data-model="bell"></i><b id="bell-count" aria-hidden="true" hidden></b>
       </button>
@@ -78,8 +78,8 @@
     </div>
   </main>
   <nav id="nav" aria-label="เมนูหลัก"><div class="wrap">
-    <button id="entryTab" aria-pressed="true"><span><i data-icon="scale" data-model="scale"></i>บันทึกขยะ</span></button>
-    <button id="sosTab" aria-pressed="false"><span><i data-icon="help" data-model="beacon"></i>ขอความช่วยเหลือ</span></button>
+    <button id="entryTab" aria-pressed="true"><span><i data-icon="scale" data-model="scale"></i><span class="nav-label">บันทึกขยะ</span></span></button>
+    <button id="sosTab" aria-pressed="false"><span><i data-icon="help" data-model="beacon"></i><span class="nav-label">ขอความช่วยเหลือ</span></span></button>
   </div></nav>
   <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
   <dialog id="notifications" class="sheet" aria-labelledby="notifications-title">
