@@ -1,1 +1,1 @@
-window.MU_SORTING_LIVE=true; window.MU_GAS_URL=""; window.MU_ENTRY_URL=new URL("index.html",location.href).href; window.MU_ENV={environment:"pages"};
+window.MU_SORTING_LIVE=true; window.MU_GAS_URL="https://script.google.com/a/macros/mahidol.ac.th/s/AKfycbxXF0f1YmKGpDON8iIaZhfICxvQpB7IPrjwWAn8uv7MgGD-7XQckbolHxG9Xp-kZ3g/exec"; window.MU_ENTRY_URL=new URL("index.html",location.href).href; window.MU_ENV={environment:"pages"};
