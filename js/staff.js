@@ -411,7 +411,7 @@ const Staff = (() => {
       <div class="op-fields">
         ${field('กิจกรรม', '<select id="op-event-select">' + options.join('') + '</select>')}
         ${field('วันที่', '<input type="date" id="op-date" value="' + esc(filters.date) + '">')}
-        ${field('ชื่อจุด', '<select id="op-point-select">' + optionsPoint.join('') + '</select>')}
+        ${field('บริเวณที่ตั้งจุด', '<select id="op-point-select">' + optionsPoint.join('') + '</select>')}
       </div>
       <div class="op-spread">
         <p class="op-caption" id="op-period"></p>
@@ -482,11 +482,144 @@ const Staff = (() => {
       </section>`;
   }
 
+  // Public organizational names only. Not an employee or access-control directory.
+  // https://openhouse.mahidol.ac.th/faculties/
+  // https://graduate.mahidol.ac.th/schedule/classschedule.aspx
+  // https://muhr.mahidol.ac.th/statistics/op_group.php
+  const mahidolUnits = `คณะกายภาพบำบัด|PT
+คณะทันตแพทยศาสตร์|DT
+คณะเทคนิคการแพทย์|MT
+คณะเทคโนโลยีสารสนเทศและการสื่อสาร|ICT
+คณะพยาบาลศาสตร์|NS
+คณะแพทยศาสตร์โรงพยาบาลรามาธิบดี|รามา|รามาธิบดี|RA|RM
+คณะแพทยศาสตร์ศิริราชพยาบาล|ศิริราช|SI
+คณะเภสัชศาสตร์|PY
+คณะวิทยาศาสตร์|SC
+คณะวิศวกรรมศาสตร์|EG
+คณะเวชศาสตร์เขตร้อน|TM
+คณะศิลปศาสตร์|LA
+คณะสังคมศาสตร์และมนุษยศาสตร์|SH
+คณะสัตวแพทยศาสตร์|VS
+คณะสาธารณสุขศาสตร์|PH
+คณะสิ่งแวดล้อมและทรัพยากรศาสตร์|EN
+บัณฑิตวิทยาลัย|GR
+วิทยาลัยการจัดการ|CMMU
+วิทยาลัยดุริยางคศิลป์|MS
+วิทยาลัยนานาชาติ|MUIC|IC
+วิทยาลัยวิทยาศาสตร์และเทคโนโลยีการกีฬา|SS
+วิทยาลัยศาสนศึกษา|CRS
+สถาบันชีววิทยาศาสตร์โมเลกุล|MB
+สถาบันโภชนาการ|IN
+สถาบันนวัตกรรมการเรียนรู้|IL
+สถาบันพัฒนาสุขภาพอาเซียน|AIHD
+สถาบันวิจัยประชากรและสังคม|IPSR|PR
+สถาบันวิจัยภาษาและวัฒนธรรมเอเชีย|RILCA|LC
+สถาบันสิทธิมนุษยชนและสันติศึกษา|IHRP
+สถาบันแห่งชาติเพื่อการพัฒนาเด็กและครอบครัว|NICFD|CF
+สถาบันวิทยาศาสตร์การวิเคราะห์และตรวจสารในการกีฬา|ASDT
+หอสมุดและคลังความรู้มหาวิทยาลัยมหิดล|LI|Library
+ศูนย์สัตว์ทดลองแห่งชาติ|NLAC
+มหาวิทยาลัยมหิดล วิทยาเขตกาญจนบุรี|KA
+โครงการจัดตั้งวิทยาเขตนครสวรรค์|NW
+โครงการจัดตั้งวิทยาเขตอำนาจเจริญ|AM
+สำนักงานอธิการบดี|OP
+กองกฎหมาย
+กองกายภาพและสิ่งแวดล้อม|กองกายภาพ|OPPE
+กองกิจการนักศึกษา
+กองคลัง
+กองทรัพยากรบุคคล|HR
+กองบริหารการศึกษา
+กองบริหารงานทั่วไป
+กองบริหารงานวิจัย
+กองพัฒนาคุณภาพ
+กองวิเทศสัมพันธ์
+กองเทคโนโลยีสารสนเทศ
+กองแผนงาน
+ศูนย์จิตตปัญญาศึกษา
+ศูนย์ตรวจสอบภายใน
+ศูนย์ธรรมาภิบาลข้อมูลและยุทธศาสตร์ข้อมูล
+ศูนย์บริหารความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน|โคเชม|COSHEM
+ศูนย์บริหารจัดการความเสี่ยง
+ศูนย์บริหารสินทรัพย์
+ศูนย์ส่งเสริมการเรียนรู้แบบบูรณาการชีวิต
+ศูนย์ส่งเสริมจริยธรรมการวิจัย
+ศูนย์อำนวยการด้านข้อมูลส่วนบุคคล มหาวิทยาลัยมหิดล`.split('\n').map(row => row.split('|'));
+  const normalizeUnit = s => s.normalize('NFKC').toLowerCase().replace(/[\s.\-]/g, '');
+  const unitIndex = mahidolUnits.map(([name, ...aliases]) =>
+    ({ name, terms: [name, ...aliases].map(normalizeUnit) }));
+  let pointSequence = 0;
+  function highestPoint(points) {
+    return points.reduce((max, p) => {
+      const seq = /^P(\d{1,6})$/i.exec(p.id || '');
+      return seq ? Math.max(max, Number(seq[1])) : max;
+    }, 0);
+  }
+
+  function unitSuggestions(input) {
+    const list = el(input.getAttribute('aria-controls'));
+    const query = normalizeUnit(input.value);
+    const choices = query ? unitIndex.map(({name,terms}) => {
+      const score = terms.includes(query) ? 0 : terms.some(t => t.startsWith(query)) ? 1 :
+        terms.some(t => t.includes(query)) ? 2 : 3;
+      return {name, score};
+    }).filter(row => row.score < 3).sort((a,b) => a.score - b.score ||
+      a.name.localeCompare(b.name, 'th')).slice(0,6) : [];
+    list.innerHTML = choices.map(({name},i) => `<li role="option" aria-selected="false" id="${list.id}-${i}">${esc(name)}</li>`).join('');
+    list.hidden = !choices.length;
+    input.setAttribute('aria-expanded', String(choices.length > 0));
+    input.removeAttribute('aria-activedescendant');
+  }
+
+  function closeUnit(input) {
+    el(input.getAttribute('aria-controls')).hidden = true;
+    input.setAttribute('aria-expanded','false');
+    input.removeAttribute('aria-activedescendant');
+  }
+
+  function selectUnit(input, option) {
+    input.value = option.textContent;
+    el('op-config').dataset.dirty = '1';
+    closeUnit(input);
+  }
+
+  function unitKeys(event) {
+    const input = event.target;
+    if (!input.matches('[name="point-unit"][role="combobox"]') || event.isComposing) return;
+    const list = el(input.getAttribute('aria-controls'));
+    if (event.key === 'Escape' && !list.hidden) {
+      event.preventDefault();
+      closeUnit(input);
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      if (list.hidden) unitSuggestions(input);
+      if (list.hidden) return;
+      event.preventDefault();
+      const options = [...list.children];
+      const cur = options.findIndex(x => x.id === input.getAttribute('aria-activedescendant'));
+      const next = cur < 0 ? (event.key === 'ArrowDown' ? 0 : options.length - 1)
+        : (cur + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
+      options.forEach((option,i) => option.setAttribute('aria-selected', String(i === next)));
+      input.setAttribute('aria-activedescendant', options[next].id);
+      options[next].scrollIntoView({block:'nearest'});
+    } else if (event.key === 'Enter' && !list.hidden) {
+      const option = el(input.getAttribute('aria-activedescendant'));
+      if (option) {
+        event.preventDefault();
+        selectUnit(input,option);
+      }
+    }
+  }
+
   function pointEditor(p, locked = false, expanded = false) {
-    const input = (title, key, max) => field(title,
+    const listId = 'op-unit-' + p.id;
+    const input = (title, key, max, extra='') => field(title,
       `<input name="point-${key}" value="${esc(p[key])}" maxlength="${max}" required
-        ${key === 'id' ? 'pattern="[A-Za-z0-9\\-]{1,16}" title="ใช้ตัวอักษรอังกฤษ ตัวเลข หรือขีดกลาง"' : ''}
-        ${locked ? 'readonly' : ''}>`);
+        ${locked || key === 'id' ? 'readonly' : ''} ${extra}>`);
+    const unit = locked ? input('หน่วยงาน', 'unit', 80) : `
+      <div class="op-unit-field">
+        ${input('หน่วยงาน', 'unit', 80, `placeholder="พิมพ์ชื่อหรือชื่อย่อ" autocomplete="off" role="combobox"
+          aria-autocomplete="list" aria-controls="${esc(listId)}" aria-expanded="false"`)}
+        <ul id="${esc(listId)}" class="op-unit-list" aria-label="หน่วยงานมหิดลที่แนะนำ" role="listbox" hidden></ul>
+      </div>`;
     const choices = data.materials.map(c => `
       <label class="op-category">
         <input type="checkbox" value="${esc(c.id)}" name="category"
@@ -502,7 +635,7 @@ const Staff = (() => {
       </summary>
       <fieldset class="op-point">
         <legend class="sr-only">${esc(p.name || 'จุดใหม่')}</legend>
-        <div class="op-fields">${input('รหัสจุด', 'id', 16)}${input('ชื่อจุด', 'name', 120)}${input('หน่วยงาน', 'unit', 80)}</div>
+        <div class="op-fields">${input('รหัสจุด (อัตโนมัติ)', 'id', 16)}${input('บริเวณที่ตั้งจุด', 'name', 120)}${unit}</div>
         <div class="op-ballot">${choices}</div>
         ${locked ? badge('มีข้อมูลแล้ว') : button('remove-point', 'เอาจุดออก', 'trash')}
       </fieldset>
@@ -522,6 +655,7 @@ const Staff = (() => {
     creating = newRound;
     const e = current();
     configBase = JSON.stringify(e);
+    pointSequence = highestPoint(e.points);
     const used = new Set();
     if (!newRound) {
       for (const row of [...data.cases, ...data.records, ...data.photos,...Object.values(data.archived || {}).flat()]) if (row.eventId === e.id) used.add(row.pointId);
@@ -765,7 +899,7 @@ const Staff = (() => {
     const title = (item ? 'แก้ไข' : 'เพิ่ม') + collectionNames[recordType];
     modal(title, `<form class="op-stack" id="op-edit">
       <strong>${esc(e.name)}</strong>
-      ${field('ชื่อจุด','<select id="op-edit-point" required>' + points + '</select>')}
+      ${field('บริเวณที่ตั้งจุด','<select id="op-edit-point" required>' + points + '</select>')}
       ${isTicket ? field('เหตุ','<select id="op-edit-reason" required>' + issues + '</select>')
         : `<div class="op-fields">
               ${field('ผู้บันทึก','<input id="op-edit-name" required maxlength="80" value="' + esc(item?.recorder) + '">')}
@@ -1064,9 +1198,11 @@ const Staff = (() => {
       case 'all-dates': filters.date = ''; el('op-date').value = ''; reportResults(); break;
       case 'add-point': {
         const group = el('op-points');
-        group.insertAdjacentHTML('beforeend', pointEditor({ categories: ['landfill'] }, false, true));
+        if (group.children.length >= 200) { notify('เพิ่มได้ไม่เกิน 200 จุดต่อรอบ', true); break; }
+        const id = 'P' + String(++pointSequence).padStart(2,'0');
+        group.insertAdjacentHTML('beforeend', pointEditor({ id, name:'', unit:'', categories: ['landfill'] }, false, true));
         el('op-config').dataset.dirty = '1';
-        group.lastElementChild.querySelector('input').focus();
+        group.lastElementChild.querySelector('[name="point-name"]').focus();
         break;
       }
       case 'remove-point':
@@ -1142,6 +1278,20 @@ const Staff = (() => {
     host = el('staff');
     host.classList.add('ops');
     pane = 'queue';
+    host.addEventListener('click', event => {
+      const option = event.target.closest('.op-unit-list [role="option"]');
+      if (option) selectUnit(option.closest('.op-unit-field').querySelector('input'),option);
+    });
+    host.addEventListener('mousedown', event => {
+      if (event.target.closest('.op-unit-list [role="option"]')) event.preventDefault();
+    });
+    host.addEventListener('focusout', event => {
+      if (event.target.matches('[name="point-unit"][role="combobox"]')) closeUnit(event.target);
+    });
+    host.addEventListener('keydown', unitKeys);
+    host.addEventListener('compositionend', event => {
+      if (event.target.matches('[name="point-unit"][role="combobox"]')) unitSuggestions(event.target);
+    });
     host.addEventListener('click', handleButton);
     host.addEventListener('submit', handleSubmit);
     document.addEventListener('mu:case', openCase);
@@ -1164,6 +1314,7 @@ const Staff = (() => {
         el('op-config').dataset.dirty = '1';
         const editor = event.target.closest('.op-editor');
         if (editor) syncPoint(editor);
+        if (event.target.matches('[name="point-unit"][role="combobox"]') && !event.isComposing) unitSuggestions(event.target);
       }
     });
     host.addEventListener('change', event => {

@@ -414,3 +414,10 @@ body[data-role=admin] #staff.ops .op-round-section>details{padding:8px 10px;back
  body[data-role=admin] #staff.ops .op-round-dates{grid-template-columns:minmax(0,1fr)}
  body[data-role=admin] #staff.ops .op-round-actions .op-tools>*{flex:1 1 112px}
 }
+
+/* Unit suggestions stay with their point card. */
+#staff.ops .op-unit-field { display: grid; gap: 5px; min-width: 0; }
+#staff.ops .op-unit-list { list-style: none; margin: 0; padding: 4px; border: 1px solid #ded4fc; border-radius: 13px; background: #fff; }
+#staff.ops .op-unit-list > li { padding: 9px 10px; border-radius: 8px; line-height: 1.4; overflow-wrap: anywhere; cursor: pointer; }
+#staff.ops .op-unit-list > li:hover, #staff.ops .op-unit-list > li[aria-selected="true"] { background: #efe8ff; }
+#staff.ops .op-point input[name="point-id"] { cursor: default; color: #564383; }
