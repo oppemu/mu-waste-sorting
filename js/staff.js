@@ -651,6 +651,14 @@ const Staff = (() => {
     editor.querySelector('.op-count').textContent = count + ' ประเภท';
   }
 
+  function roundSwitch(event) {
+    return `<button type="button" class="op-round-switch" role="switch" data-op="toggle"
+      aria-label="รับข้อมูลรอบนี้" aria-checked="${event.open}">
+      <span class="op-switch-track" aria-hidden="true"><span></span></span>
+      <span class="op-switch-status" aria-hidden="true">${event.open ? 'เปิดรอบ' : 'ปิดรอบ'}</span>
+    </button>`;
+  }
+
   function admin(newRound = false) {
     creating = newRound;
     const e = current();
@@ -670,7 +678,7 @@ const Staff = (() => {
       <form id="op-config" class="op-stack" data-event="${esc(newRound ? UI.uuid() : e.id)}">
         <div class="op-spread op-round-head">
           <h2>${newRound ? 'สร้างรอบใหม่' : 'ตั้งค่ารอบ'}</h2>
-          <div class="op-tools">${newRound ? '' : badge(e.open ? 'เปิดรอบ' : 'ปิดรอบ', e.open ? 'op-on' : '')}${startNew}</div>
+          <div class="op-tools">${newRound ? '' : roundSwitch(e)}${startNew}</div>
         </div>
         <div class="op-round-grid">
           <section class="op-round-section op-stack" aria-label="ข้อมูลกิจกรรม">
@@ -696,8 +704,7 @@ const Staff = (() => {
           <p id="op-config-error" class="error" role="alert"></p>
           <div class="op-tools">
             <button class="btn" type="submit"><span>${icon('check')}${newRound ? 'สร้างรอบ' : 'บันทึกการตั้งค่า'}</span></button>
-            ${newRound ? button('reset-config', 'ยกเลิก', 'close') : button('toggle', e.open ? 'ปิดรอบ' : 'เปิดรอบ', 'calendar', e.open ? 'light' : 'lime')}
-            ${!newRound ? button('reset-config', 'คืนค่าที่บันทึก', 'refresh') : ''}
+            ${newRound ? button('reset-config', 'ยกเลิก', 'close') : button('reset-config', 'คืนค่าที่บันทึก', 'refresh')}
           </div>
         </div>
       </form>`;
@@ -1056,7 +1063,7 @@ const Staff = (() => {
     }
   }
 
-  async function write(action,payload,message) {
+  async function write(action,payload,message,roundToggle=false) {
     if (busy || waitingForLogin) return;
     busy = true;
     const generation = ++revision;
@@ -1075,11 +1082,18 @@ const Staff = (() => {
       if (action==='transition' && activeJob===result.id) { activeJob=''; weighForm(); }
       if (editor) dismiss();
       el('op-feedback').textContent='';
-      UI.toast(message);
+      if (action!=='configure') UI.toast(message);
       // Read authoritative membership, records, and alert status back after mutation.
       const latest = await UI.call('staff',{});
       if (generation!==revision) return;
       authorize(latest,['configure','account','manage'].includes(action));
+      if (action==='configure') {
+        const confirmed = byId(latest.events,latest.currentId);
+        if (confirmed?.id!==payload.event.id || confirmed?.open!==payload.event.open)
+          throw Error('สถานะรอบเปลี่ยน กรุณาตรวจสถานะล่าสุด');
+        UI.toast(message);
+        if (roundToggle) host.querySelector('[data-op="toggle"]')?.focus({preventScroll:true});
+      }
       if (action==='transition') {
         const next = [...host.querySelectorAll('[data-id]')].find(b=>b.dataset.id===result.id);
         next?.focus({preventScroll:true});
@@ -1102,13 +1116,19 @@ const Staff = (() => {
   }
 
   function configure(toggle) {
-    if (!canEdit() || !el('op-config').reportValidity()) return;
+    const form = el('op-config');
+    if (!canEdit() || !form) return;
+    if (toggle && form.dataset.dirty) {
+      el('op-config-error').textContent='บันทึกการตั้งค่าหรือคืนค่าที่บันทึกก่อนเปลี่ยนสถานะรอบ';
+      return;
+    }
+    if (!form.reportValidity()) return;
     try {
       const event = configPayload(toggle);
       if (toggle && !event.open && !window.confirm('ปิดรอบนี้และหยุดรับข้อมูลใหม่จากนักศึกษา?')) return;
       const message = toggle ? (event.open ? 'เปิดรอบแล้ว' : 'ปิดรอบแล้ว') :
         creating ? 'สร้างรอบแล้ว · ยังไม่เปิดรอบ' : 'บันทึกการตั้งค่าแล้ว';
-      write('configure', { event }, message);
+      write('configure', { event }, message, toggle);
     } catch (err) {
       el('op-config-error').textContent = err.message;
       notify(err.message, true);

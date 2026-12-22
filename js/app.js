@@ -80,7 +80,7 @@
     return false;
   }
   function pointOK() {
-    if(!ev?.open) return invalid('detail-error','ยังไม่เปิดรอบ');
+    if(!ev?.open) return invalid('detail-error','ขณะนี้ยังไม่รับข้อมูล');
     if(!point || point.id!==selected()?.id) {
       const field=$('point-field').hidden ? $('shortcuts').querySelector('button') : $('point');
       return invalid('detail-error','เลือกจุดคัดแยก',field);
@@ -245,7 +245,7 @@
     show('quick-points',choose);
     for(const id of ['latest','clear','entryTab','sosTab'])$(id).disabled=busy;
     show('savebar',!welcome&&pane==='entry'&&!!point&&!!ev.open);
-    if(!ev.open)text('detail-error','ยังไม่เปิดรอบ');
+    if(!ev.open)text('detail-error','ขณะนี้ยังไม่รับข้อมูล');
     show('photo',photosEnabled&&!welcome&&pane==='entry'&&!!point&&!!ev.open);
     show('latest',!welcome&&pane==='entry'&&!!point);
     $('latest').disabled=busy||!point;
@@ -579,7 +579,7 @@
       if(JSON.stringify(ev)!==JSON.stringify(updated)||JSON.stringify(materials)!==JSON.stringify(init.materials)){
         if(updated && ev.id===updated.id && JSON.stringify(updated.points)===JSON.stringify(ev.points)){
           ev=updated;materials=init.materials;roundBanner();setAvailability();
-          if(!ev.open) {dialog.close();text('detail-error','ยังไม่เปิดรอบ');}
+          if(!ev.open) {dialog.close();text('detail-error','ขณะนี้ยังไม่รับข้อมูล');}
           else {clearErrors();renderTypes();renderTotal();}
         }else{
           ev.open=false;setAvailability();roundBanner();dialog.close();
@@ -601,6 +601,7 @@
       if(!ev) {
         text('open','ยังไม่เปิดรอบ');
         $('open').classList.add('closed');
+        if ($('intake-paused')) show('intake-paused',true);
         const waitForRound = async () => {
           try {
             if(!document.hidden && navigator.onLine && (await call('bootstrap')).event?.open) {

@@ -410,3 +410,46 @@ body.mu-shell #start-slot::before{display:none}
  body.mu-shell .top{padding-top:calc(5px + env(safe-area-inset-top,0px));margin-bottom:6px}
  body.mu-shell .top>.wrap{min-height:56px;padding-block:4px}
 }
+/* One card system for entry and help, aligned to the same app rails. */
+body.mu-shell #student #details,
+body.mu-shell #student #entry,
+body.mu-shell #student #sosCard,
+body.mu-shell #student #requests:has(#request-status:not(:empty),#receipt:not(:empty)){
+ border:1px solid var(--shell-line);border-radius:21px;
+ background:var(--shell-surface);box-shadow:var(--shell-shadow);
+ padding:var(--pad);margin-inline:0;
+}
+body.mu-shell #student #entry,body.mu-shell #student #sosCard{margin-top:12px}
+body.mu-shell #student #frame.secondary #details{padding:var(--pad)}
+body.mu-shell #student .mu-card-title{
+ font-size:17px;font-weight:720;line-height:1.25;letter-spacing:-.015em;
+ margin:0;color:var(--ink);
+ display:flex;align-items:center;gap:7px;
+}
+body.mu-shell #student .mu-card-title::before{
+ content:'';flex:none;width:4px;height:16px;border-radius:8px;background:var(--accent);
+}
+body.mu-shell #details-title{margin-bottom:11px}
+body.mu-shell #student #entry .section-title{padding:0 0 9px;gap:5px}
+body.mu-shell #student #details .field{font-size:14px}
+body.mu-shell #student #details .control :is(input,select){border-radius:12px}
+body.mu-shell #student #details .detail-actions{
+ gap:8px;justify-content:flex-start;margin-top:8px;padding-top:3px;border-top:1px solid var(--shell-line);
+}
+body.mu-shell #student #details .detail-actions button{
+ color:var(--accent-text);min-height:44px;padding-inline:6px;text-align:left;
+}
+body.mu-shell #student #details #photo-status:empty{display:none}
+body.mu-shell #student #entry .tile{border-top:1px solid var(--shell-line)}
+body.mu-shell #student #entry .tile .surface{padding-block:5px}
+body.mu-shell #student #entry .input-row input{border-radius:12px}
+body.mu-shell #student #sosCard #reasons{grid-template-columns:minmax(0,1fr);margin-top:10px;gap:7px}
+body.mu-shell #student #sosCard .issue>span{
+ padding:8px 10px;min-height:54px;border:1px solid var(--shell-line);
+ border-radius:13px;background:var(--soft);color:var(--ink);font-size:14px;
+}
+body.mu-shell #student #sosCard .issue>span:hover{border-color:var(--accent)}
+body.mu-shell #student #sosCard .issue>span i{color:var(--accent-text)}
+body.mu-shell #student #requests:not(:has(#request-status:not(:empty),#receipt:not(:empty),.ticket)){margin:0;padding:0}
+body.mu-shell #intake-paused{margin:12px 0;background:var(--shell-surface);border:1px solid var(--shell-line);border-radius:15px;box-shadow:var(--shell-shadow);color:var(--shell-ink)}
+@media(max-width:379px){body.mu-shell #student #details .field{font-size:13px}}

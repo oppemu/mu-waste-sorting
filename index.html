@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="assets/app180.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="native.css">
-  <link rel="stylesheet" href="clay.css?v=20261222-6">
+  <link rel="stylesheet" href="clay.css?v=20261222-7">
 </head>
 <body data-role="student" class="mu-shell">
   <header class="top"><div class="wrap">
@@ -30,12 +30,14 @@
       <button class="mascot" id="landscape" type="button" aria-label="มาสคอตกองกายภาพ" title="มาสคอตกองกายภาพ"></button>
       <div class="hero-text">
         <h1 id="title" tabindex="-1">ยินดีต้อนรับ</h1>
-        <div class="event"><span id="open">กำลังโหลด</span><strong id="eventName"></strong><span id="eventDate"></span></div>
+        <div class="event"><span id="open" hidden aria-hidden="true"></span><strong id="eventName"></strong><span id="eventDate"></span></div>
       </div>
     </section>
     <div id="fatal" class="error" role="alert" hidden></div>
+    <p id="intake-paused" class="error" role="status" hidden>ขณะนี้ยังไม่รับข้อมูล</p>
     <div id="frame" hidden>
-      <section id="details" class="panel">
+      <section id="details" class="panel" aria-labelledby="details-title">
+        <h2 class="mu-card-title" id="details-title">ข้อมูลการบันทึก</h2>
         <div class="fields">
           <label class="field" id="recorder-field"><span>ผู้บันทึก</span><span class="control"><i data-icon="user"></i><input id="recorder" placeholder="ชื่อเล่น" autocomplete="off" maxlength="80" enterkeyhint="done" required></span></label>
           <label class="field" id="date-field"><span>วันที่</span><span class="control"><i data-icon="calendar"></i><input id="date" type="date" required><span id="thai-date" aria-hidden="true"></span><i data-icon="down"></i></span></label>
@@ -57,12 +59,12 @@
         </div>
         <p id="photo-status" role="status"></p>
       </section>
-      <section id="entry" class="panel">
-        <div class="section-title"><h2>น้ำหนักขยะ</h2><span id="count-filled" aria-live="polite"></span></div>
+      <section id="entry" class="panel" aria-labelledby="weights-title">
+        <div class="section-title"><h2 class="mu-card-title" id="weights-title">น้ำหนักขยะ</h2><span id="count-filled" aria-live="polite"></span></div>
         <div id="types"></div>
       </section>
-      <section id="sosCard" class="panel" hidden>
-        <h2>เลือกเหตุที่ต้องการแจ้ง</h2>
+      <section id="sosCard" class="panel" aria-labelledby="help-title" hidden>
+        <h2 class="mu-card-title" id="help-title">เลือกเหตุที่ต้องการแจ้ง</h2>
         <div id="reasons"></div>
       </section>
       <section class="panel" id="requests" hidden>
@@ -108,7 +110,7 @@
   <script src="js/gh-bridge.js?v=20261222-4"></script>
   <script src="js/live.js"></script>
   <script src="js/notices.js"></script>
-  <script src="js/app.js?v=20261222-4"></script>
+  <script src="js/app.js?v=20261222-7"></script>
   <script src="js/native.js"></script>
   <script src="js/install.js"></script>
   <script src="js/graphics.js"></script>
