@@ -10,9 +10,9 @@
   <link rel="apple-touch-icon" href="assets/app180.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="native.css">
-  <link rel="stylesheet" href="clay.css?v=20261222-14">
+  <link rel="stylesheet" href="clay.css?v=20261222-15">
 </head>
-<body data-role="student" class="mu-shell" data-report-only="true">
+<body data-role="student" class="mu-shell" data-report-only="true" data-student-entry="lobby">
   <div class="mu-app-card">
   <header class="top"><div class="wrap">
     <div class="wordmark">
@@ -51,6 +51,14 @@
     </div>
   </div></header>
   <main class="wrap" id="student">
+    <section id="membership-lobby" aria-labelledby="membership-title">
+      <h1 id="membership-title">MU Waste</h1>
+      <p>บันทึกการคัดแยกขยะ มหาวิทยาลัยมหิดล</p>
+      <button class="btn" type="button" id="open-sorter"><span>เข้าใช้งาน</span></button>
+      <button class="btn light" type="button" id="enroll-sorter"><span>ลงทะเบียนใช้งาน</span></button>
+      <p class="error" id="member-lobby-error" role="alert"></p>
+    </section>
+    <p id="member-active" class="member-active" role="status" hidden>เชื่อมบัญชีมหิดลแล้ว</p>
     <section class="hero">
       <button type="button" id="back" class="action-icon" aria-label="กลับไปเลือกจุด" hidden><i data-icon="back"></i></button>
       <button class="mascot" id="landscape" type="button" hidden aria-label="มาสคอตกองกายภาพ" title="มาสคอตกองกายภาพ"></button>
@@ -124,6 +132,14 @@
   <footer class="mu-theme-footer" aria-hidden="true"></footer>
   </div>
   <div id="network" role="status" hidden></div>
+  <dialog id="member-entry" class="sheet" aria-labelledby="member-entry-title">
+    <div class="sheet-title"><h2 id="member-entry-title">เข้าใช้งาน</h2><button type="button" class="action-icon" id="member-entry-close" aria-label="ปิด"><i data-icon="close"></i></button></div>
+    <div class="mu-member-choices">
+      <button class="btn" type="button" id="signin-sorter"><span>ใช้บัญชีมหิดล</span></button>
+      <button class="btn light" type="button" id="guest-sorter"><span>เข้าโดยไม่ลงทะเบียน</span></button>
+      <p class="error" id="member-entry-error" role="alert"></p>
+    </div>
+  </dialog>
   <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
   <dialog id="notifications" class="sheet" aria-labelledby="notifications-title">
     <div class="sheet-title"><h2 id="notifications-title">การแจ้งเตือน</h2><button type="button" class="action-icon" data-dismiss aria-label="ปิดการแจ้งเตือน"><i data-icon="close"></i></button></div>
@@ -145,12 +161,13 @@
   </dialog>
   <dialog id="install-info" aria-labelledby="install-title"><div class="sheet-title"><h2 id="install-title">ติดตั้งแอป</h2><button type="button" class="action-icon" data-dismiss aria-label="ปิด"><i data-icon="close"></i></button></div><p id="install-message"></p></dialog>
   <div id="toast" role="status" hidden></div>
-  <script src="config.js?v=20261222-4"></script>
+  <script src="config.js?v=20261222-15"></script>
   <script src="js/icons.js"></script>
   <script src="js/common.js"></script>
   <script src="js/gh-bridge.js?v=20261222-4"></script>
   <script src="js/live.js"></script>
   <script src="js/notices.js"></script>
+  <script src="js/student-membership.js?v=20261222-15"></script>
   <script src="js/app.js?v=20261222-14"></script>
   <script src="js/native.js"></script>
   <script src="js/install.js"></script>

@@ -696,3 +696,14 @@ body.mu-shell[data-report-only] .mu-menu-panel button{
 }
 body.mu-shell[data-report-only] .mu-menu-panel button:hover{background:var(--shell-tint)}
 body.mu-shell[data-report-only] .mu-menu-panel button i{display:grid;place-items:center;width:26px;height:26px;border-radius:8px}
+
+/* The landing step works independently of whether a round is accepting reports. */
+body.mu-shell[data-student-entry=lobby] .mu-app-card{--app-navbar:0px}
+body.mu-shell[data-student-entry=lobby] :is(#student .hero,#frame,#intake-paused,#fatal,#nav){display:none!important}
+#membership-lobby{display:grid;gap:10px;padding:clamp(10px,4vw,20px) 0}
+#membership-lobby h1{margin:0;font-family:var(--mu-display-font);font-size:28px}
+#membership-lobby>p:not(.error){margin:0 0 7px;color:var(--muted)}
+#membership-lobby .btn,.mu-member-choices .btn{min-height:50px;width:100%;font-family:var(--mu-display-font);font-weight:700}
+#membership-lobby .error:empty,.mu-member-choices .error:empty{display:none}
+.mu-member-choices{display:grid;gap:8px;padding:0 18px 17px}
+.member-active{margin:0 0 6px;width:max-content;max-width:100%;padding:4px 8px;border-radius:8px;background:var(--shell-tint);color:var(--shell-ink);font-size:12px}
