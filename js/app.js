@@ -12,6 +12,7 @@
   };
   const show=(id,visible)=>$(id).hidden=!visible;
   const role=document.body.dataset.role;
+  const reportOnly=document.body.dataset.reportOnly==='true';
   // The form and confirmed writes do not depend on graphics or a notification widget.
   function scene(action,...args){
     try{return window.MUClay?.[action]?.(...args);}catch{return undefined;}
@@ -37,7 +38,7 @@
   const prefix=mock?'mu:v2:':'mu:test:v2:';
   let ev,materials,issues,point,draft,pane='entry',busy=false,restored=false,previewURL='',pendingAction=false;
   let setup=false;
-  const welcoming=()=>pane==='entry' && setup;
+  const welcoming=()=>!reportOnly && pane==='entry' && setup;
   const hasShortcuts=()=>ev.open && ev.points.length>0 && ev.points.length<=10;
   const scoped=name=>prefix+name+':'+ev.id+':'+point.id;
   const get=(key,fallback)=>{
@@ -231,11 +232,11 @@
     $('student').classList.toggle('choose-point',!point);
     $('student').classList.toggle('weighing',!welcome && pane==='entry' && !!point && ev.open);
     document.documentElement.classList.toggle('home',welcome);
-    text('title',welcome?'ยินดีต้อนรับ':pane==='entry'?'บันทึกขยะ':'ขอความช่วยเหลือ');
+    text('title',welcome?'ยินดีต้อนรับ':pane==='entry'?(reportOnly?'รายงานการคัดแยกขยะ':'บันทึกขยะ'):'ขอความช่วยเหลือ');
     show('begin',welcome);
     if($('start-slot'))show('start-slot',welcome);
-    const canGoBack=!welcome && pane==='entry';
-    show('back',true);
+    const canGoBack=!reportOnly && !welcome && pane==='entry';
+    show('back',!reportOnly);
     if($('back').style)$('back').style.visibility=canGoBack?'visible':'hidden';
     $('back').setAttribute('aria-hidden',String(!canGoBack));
     $('back').disabled=busy||!canGoBack;
@@ -266,7 +267,7 @@
       $(id+'Tab').setAttribute('aria-pressed',String(k===id));
       show(id==='entry'?'entry':id+'Card',k===id);
     }
-    if(k==='entry' && !point) setup=true;
+    if(!reportOnly && k==='entry' && !point) setup=true;
     shortPoints();
     $('frame').classList.toggle('secondary',k!=='entry');
     show('requests',k!=='entry');text('request-status','');$('receipt').innerHTML='';
@@ -639,7 +640,9 @@
       const fromLink=param('point'), round=param('event');
       const malformed=window.GAS_TEST!==true&&['point','event'].some(k=>vars.has(k)&&(!vars.get(k)||vars.getAll(k).length!==1));
       const mismatch=malformed||(round&&round!==ev.id);
-      const initial=mismatch?'':fromLink||get(prefix+'point:'+ev.id,'');
+      const savedPoint = get(prefix+'point:'+ev.id,'');
+      const onlyPoint = reportOnly && ev.points.length===1 ? ev.points[0].id : '';
+      const initial=mismatch?'':fromLink||(ev.points.some(p=>p.id===savedPoint)?savedPoint:onlyPoint);
       for(const pt of ev.points) {
         const key=prefix+'latest:'+ev.id+':'+pt.id;
         const old=get(key,null);
@@ -647,9 +650,9 @@
       }
       $('point').innerHTML='<option value="">เลือกจุดคัดแยก</option>'+ev.points.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');
       $('point').value=ev.points.some(p=>p.id===initial)?initial:'';
-      setup=!$('point').value;
+      setup=!reportOnly && !$('point').value;
       $('point').onchange=()=>{
-        if(pane==='entry' && !$('point').value)setup=true;
+        if(!reportOnly && pane==='entry' && !$('point').value)setup=true;
         changePoint();
         if(point)scene('point',$('point'));
       };
@@ -678,7 +681,7 @@
           if(!ev.points.some(p=>p.id===n.pointId))return;
           $('point').value=n.pointId; changePoint();
         }
-        tab(n.kind==='sos'?'sos':'entry');
+        tab(!reportOnly && n.kind==='sos'?'sos':'entry');
         if(n.kind==='weight'&&point&&get(scoped('latest'),null)?.id===n.id)latest();
         else if(n.kind==='photo') text('photo-status',n.title+' · '+point.name);
         else if(n.kind==='weight') note(n.title+' · '+n.detail);

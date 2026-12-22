@@ -1,13 +1,13 @@
 // Cache only the static mock. Bump REVISION whenever any file below changes.
 // This worker never caches data returned by an API, handles POSTs or schedules retries.
 'use strict';
-const REVISION = 'v5-one-student-shell-8';
+const REVISION = 'v5-direct-student-report-9';
 const SCOPE = self.registration.scope;
 const PREFIX = 'mu-waste-sorting-shell:' + SCOPE + ':';
 const CACHE = PREFIX + REVISION;
 const appURL = file => new URL(file, SCOPE).href;
 const PAGES = new Set(['index.html', 'team.html', 'admin.html'].map(appURL));
-const VERSIONED = new Set(['config.js?v=20261222-2', 'config.js?v=20261222-4', 'js/gh-bridge.js?v=20261222-4', 'js/app.js?v=20261222-8', 'clay.css?v=20261222-2', 'clay.css?v=20261222-8', 'staff.css?v=20261222-7', 'js/staff.js?v=20261222-7'].map(appURL));
+const VERSIONED = new Set(['config.js?v=20261222-2', 'config.js?v=20261222-4', 'js/gh-bridge.js?v=20261222-4', 'js/app.js?v=20261222-9', 'clay.css?v=20261222-2', 'clay.css?v=20261222-9', 'staff.css?v=20261222-7', 'js/staff.js?v=20261222-7'].map(appURL));
 const STATIC = new Set([
   ...VERSIONED,
   ...PAGES,

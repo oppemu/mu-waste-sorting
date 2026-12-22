@@ -10,9 +10,9 @@
   <link rel="apple-touch-icon" href="assets/app180.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="native.css">
-  <link rel="stylesheet" href="clay.css?v=20261222-8">
+  <link rel="stylesheet" href="clay.css?v=20261222-9">
 </head>
-<body data-role="student" class="mu-shell">
+<body data-role="student" class="mu-shell" data-report-only="true">
   <div class="mu-app-card">
   <header class="top"><div class="wrap">
     <div class="wordmark"><span class="mark" aria-hidden="true"></span><div class="brand-stack"><span>MU <em>Waste</em></span><small>มหาวิทยาลัยมหิดล</small></div></div>
@@ -24,12 +24,12 @@
       <button type="button" class="action-icon" id="preferences" aria-label="ตั้งค่าแอป" aria-haspopup="dialog" aria-controls="settings" title="ตั้งค่าแอป"><i data-icon="settings"></i></button>
     </div>
   </div></header>
-  <main class="wrap setup" id="student">
+  <main class="wrap" id="student">
     <section class="hero">
       <button type="button" id="back" class="action-icon" aria-label="กลับไปเลือกจุด" hidden><i data-icon="back"></i></button>
-      <button class="mascot" id="landscape" type="button" aria-label="มาสคอตกองกายภาพ" title="มาสคอตกองกายภาพ"></button>
+      <button class="mascot" id="landscape" type="button" hidden aria-label="มาสคอตกองกายภาพ" title="มาสคอตกองกายภาพ"></button>
       <div class="hero-text">
-        <h1 id="title" tabindex="-1">ยินดีต้อนรับ</h1>
+        <h1 id="title" tabindex="-1">รายงานการคัดแยกขยะ</h1>
         <div class="event"><span id="open" hidden aria-hidden="true"></span><strong id="eventName"></strong><span id="eventDate"></span></div>
       </div>
     </section>
@@ -79,7 +79,7 @@
       </div>
     </div>
   </main>
-  <nav id="nav" aria-label="เมนูหลัก"><div class="wrap">
+  <nav id="nav" aria-label="เมนูหลัก" hidden><div class="wrap">
     <button id="entryTab" aria-pressed="true"><span><i data-icon="scale" data-model="scale"></i><span class="nav-label">บันทึกขยะ</span></span></button>
     <button id="sosTab" aria-pressed="false"><span><i data-icon="help" data-model="beacon"></i><span class="nav-label">ขอความช่วยเหลือ</span></span></button>
   </div></nav>
@@ -112,7 +112,7 @@
   <script src="js/gh-bridge.js?v=20261222-4"></script>
   <script src="js/live.js"></script>
   <script src="js/notices.js"></script>
-  <script src="js/app.js?v=20261222-8"></script>
+  <script src="js/app.js?v=20261222-9"></script>
   <script src="js/native.js"></script>
   <script src="js/install.js"></script>
   <script src="js/graphics.js"></script>

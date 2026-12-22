@@ -521,3 +521,28 @@ html.editing.tight body.mu-shell .mu-app-card>#nav{display:none}
  .mu-app-card{--app-pad:11px}
  body.mu-shell .mu-app-card>.top>.wrap{min-height:56px}
 }
+
+/* Public entry opens directly as a single report form, without a splash or tab bar. */
+body.mu-shell[data-report-only] .mu-app-card{
+ --app-footer:0px;grid-template-rows:auto minmax(0,1fr);
+}
+body.mu-shell[data-report-only] .mu-app-card #student .hero{
+ min-height:0;display:block;padding:0 0 12px;margin:0;
+}
+body.mu-shell[data-report-only] .mu-app-card #student .hero-text{
+ width:auto;text-align:left;margin:0;
+}
+body.mu-shell[data-report-only] .mu-app-card #student #title{
+ font-size:clamp(21px,5.5vw,25px);line-height:1.25;margin:0;
+}
+body.mu-shell[data-report-only] .mu-app-card #student .event{
+ display:flex;flex-wrap:wrap;justify-content:flex-start;gap:3px 8px;
+ margin:5px 0 0;font-size:12px;
+}
+body.mu-shell[data-report-only] .mu-app-card #student .event #eventDate{
+ width:auto;padding-left:0;margin:0;
+}
+body.mu-shell[data-report-only] .mu-app-card #student .event #eventDate:not(:empty)::before{
+ display:inline;content:'·';padding-right:6px;
+}
+body.mu-shell[data-report-only] .mu-app-card #student .event:not(:has(strong:not(:empty),#eventDate:not(:empty))){display:none}
