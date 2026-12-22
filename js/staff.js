@@ -680,7 +680,7 @@ const Staff = (() => {
           <h2>${newRound ? 'สร้างรอบใหม่' : 'ตั้งค่ารอบ'}</h2>
           <div class="op-tools">${newRound ? '' : roundSwitch(e)}${startNew}</div>
         </div>
-        <div class="op-round-grid">
+        <div class="op-round-sections">
           <section class="op-round-section op-stack" aria-label="ข้อมูลกิจกรรม">
             ${heading('01', 'กิจกรรม')}
             ${field('ชื่อกิจกรรม', `<input id="event-name" value="${newRound ? '' : esc(e.name)}" maxlength="120" required ${locked}>`)}
@@ -697,15 +697,19 @@ const Staff = (() => {
           <section class="op-round-section op-stack" aria-label="จุดและประเภทขยะ">
             <div class="op-spread">${heading('02', 'จุดและประเภทขยะ')}${button('add-point', 'เพิ่มจุด', 'plus')}</div>
             <div id="op-points" class="op-rows">${e.points.map((p,i) => pointEditor(p, used.has(p.id), i === 0)).join('')}</div>
-            ${pointLinks(e)}
           </section>
-        </div>
-        <div class="op-round-actions op-stack">
-          <p id="op-config-error" class="error" role="alert"></p>
-          <div class="op-tools">
-            <button class="btn" type="submit"><span>${icon('check')}${newRound ? 'สร้างรอบ' : 'บันทึกการตั้งค่า'}</span></button>
-            ${newRound ? button('reset-config', 'ยกเลิก', 'close') : button('reset-config', 'คืนค่าที่บันทึก', 'refresh')}
-          </div>
+          <section class="op-round-section op-stack" aria-label="ลิงก์สำหรับผู้บันทึก">
+            ${heading('03','ลิงก์สำหรับผู้บันทึก')}
+            ${newRound ? '<p class="op-caption">สร้างรอบก่อน แล้วลิงก์สำหรับส่งให้ผู้บันทึกจะขึ้นตรงนี้</p>' : pointLinks(e)}
+          </section>
+          <section class="op-round-section op-round-actions op-stack" aria-label="ตรวจทานและบันทึก">
+            ${heading('04','ตรวจทานและบันทึก')}
+            <p id="op-config-error" class="error" role="alert"></p>
+            <div class="op-tools">
+              <button class="btn" type="submit"><span>${icon('check')}${newRound ? 'สร้างรอบ' : 'บันทึกการตั้งค่า'}</span></button>
+              ${newRound ? button('reset-config', 'ยกเลิก', 'close') : button('reset-config', 'คืนค่าที่บันทึก', 'refresh')}
+            </div>
+          </section>
         </div>
       </form>`;
 
@@ -734,9 +738,9 @@ const Staff = (() => {
       return `<a class="op-link" target="_blank" rel="noopener" href="${esc(url.href)}">
         <span>${esc(p.id)} · ${esc(p.name)}</span> ${icon('arrowUpRight')}</a>`;
     });
-    return `<details><summary>ลิงก์บันทึกขยะ</summary>
+    return `<p class="op-caption">ส่งลิงก์รวมให้ผู้บันทึกเลือกจุดเอง หรือใช้ลิงก์รายจุดสำหรับติดที่จุดคัดแยก</p>
       <a class="op-link" target="_blank" rel="noopener" href="${esc(shared.href)}">ทุกจุด · เลือกเอง ${icon('arrowUpRight')}</a>
-      ${links.join('')}</details>`;
+      <details><summary>ลิงก์รายจุด (${event.points.length})</summary>${links.join('')}</details>`;
   }
 
   // All edits use the same adapter as the form. The authority is the server response,

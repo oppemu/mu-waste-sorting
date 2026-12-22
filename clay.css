@@ -633,3 +633,25 @@ body.mu-shell[data-report-only] .mu-app-card>.mu-theme-footer{grid-row:4}
 body.mu-shell[data-report-only] #sosTab .nav-label b{font:inherit}
 body.mu-shell[data-report-only] #sosTab .nav-label{display:flex;flex-wrap:wrap;column-gap:4px;justify-content:center}
 html.editing.tight body.mu-shell[data-report-only] .mu-app-card{--app-navbar:0px}
+
+@font-face{
+ font-family:"Mali";src:url("assets/Mali-Bold.ttf") format("truetype");
+ font-style:normal;font-weight:700;font-display:swap;
+}
+/* Rounded Thai handwriting for the expressive labels; inputs keep Anuphan. */
+body.mu-shell[data-report-only] .mu-app-card{
+ --mu-display-font:"Mali","Anuphan",sans-serif;
+}
+body.mu-shell[data-report-only] .mu-app-card .brand-stack>span,
+body.mu-shell[data-report-only] .mu-app-card #student #title,
+body.mu-shell[data-report-only] .mu-app-card #student .mu-card-title,
+body.mu-shell[data-report-only] .mu-app-card #round-point-list strong,
+body.mu-shell[data-report-only] .mu-app-card #student #submit-label,
+body.mu-shell[data-report-only] .mu-app-card #nav .nav-label,
+body.mu-shell[data-report-only] .mu-app-card #student .issue strong{
+ font-family:var(--mu-display-font);font-weight:700;letter-spacing:normal;
+}
+body.mu-shell[data-report-only] .mu-app-card #student #title{line-height:1.43}
+body.mu-shell[data-report-only] .mu-app-card #student .mu-card-title{line-height:1.42}
+body.mu-shell[data-report-only] .mu-app-card #round-point-list strong{line-height:1.42}
+body.mu-shell[data-report-only] .mu-app-card #nav .nav-label{line-height:1.3}

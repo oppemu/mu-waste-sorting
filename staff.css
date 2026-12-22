@@ -442,3 +442,17 @@ body[data-role=admin] #staff.ops .op-round-section>details{padding:8px 10px;back
 #staff.ops .op-round-switch[aria-checked=true] .op-switch-status{color:var(--green)}
 #staff.ops .op-round-switch:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){#staff.ops .op-switch-track>span{transition:none}}
+
+/* A single vertical step list on both desktop and phones. */
+#staff.ops #op-config .op-round-sections{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(12px,2vw,18px);
+}
+#staff.ops #op-config .op-round-sections>.op-round-section{
+ background:var(--paper);border:var(--op-border);border-radius:16px;min-width:0;
+ padding:clamp(12px,2vw,18px);align-content:start;gap:10px;
+}
+#staff.ops #op-config .op-round-sections .op-caption{margin:0}
+#staff.ops #op-config .op-round-sections .op-round-actions .op-tools{justify-content:flex-start}
+#staff.ops #op-config .op-round-sections>.op-round-section>.op-link{margin:0}
+#staff.ops #op-config .op-round-sections>#op-config-error:empty,
+#staff.ops #op-config .op-round-sections #op-config-error:empty{display:none}
