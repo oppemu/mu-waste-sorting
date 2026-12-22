@@ -2,7 +2,8 @@
 const SortingBridge = (() => {
   'use strict';
   const googleOrigin = o => /^https:\/\/(?:script\.google\.com|[a-z0-9-]+-script\.googleusercontent\.com)$/.test(o);
-  const endpoint = window.MU_GAS_URL;
+  const student = document.body?.dataset?.role === 'student' && Boolean(window.MU_PUBLIC_STUDENT_GAS_URL);
+  const endpoint = student ? window.MU_PUBLIC_STUDENT_GAS_URL : window.MU_GAS_URL;
   const exec = /^https:\/\/script\.google\.com\/(?:a\/macros\/[a-z.-]+\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/;
   let connection=null, peer=null, peerOrigin='';
   const requests=new Map();
@@ -14,7 +15,7 @@ const SortingBridge = (() => {
       const nonce=Array.from(crypto.getRandomValues(new Uint8Array(24)),n=>n.toString(16).padStart(2,'0')).join('');
       const frame=document.createElement('iframe');
       const url=new URL(endpoint);
-      url.searchParams.set('mode','bridge');
+      url.searchParams.set('mode',student ? 'student' : 'bridge');
       url.searchParams.set('nonce',nonce);
       frame.hidden=true;
       frame.title='การเชื่อมต่อกับระบบบันทึก MU Waste';
@@ -26,7 +27,7 @@ const SortingBridge = (() => {
       };
       const timer=setTimeout(()=>{
         unlink();
-        reject(new Error('ยังเชื่อมไม่ได้ ลองลงชื่อเข้าบัญชี Google มหิดล แล้วเปิดแอปอีกครั้ง'));
+        reject(new Error(student ? 'ยังเชื่อมฟอร์มไม่ได้ ลองเปิดหน้าใหม่อีกครั้ง' : 'ยังเชื่อมไม่ได้ ลองลงชื่อเข้าบัญชี Google มหิดล แล้วเปิดแอปอีกครั้ง'));
       },12000);
       function receive(event) {
         const msg=event.data;

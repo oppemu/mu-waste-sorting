@@ -598,7 +598,21 @@
       const init=await call('bootstrap');
       ev=init.event;materials=init.materials;issues=init.issues;
       if(sortingLive)photosEnabled=init.photosEnabled===true;
-      if(!ev) {text('open','ยังไม่เปิดรอบ');return;}
+      if(!ev) {
+        text('open','ยังไม่เปิดรอบ');
+        $('open').classList.add('closed');
+        const waitForRound = async () => {
+          try {
+            if(!document.hidden && navigator.onLine && (await call('bootstrap')).event?.open) {
+              location.reload();
+              return;
+            }
+          } catch { /* Still waiting; keep the last confirmed state. */ }
+          setTimeout(waitForRound,30000);
+        };
+        setTimeout(waitForRound,30000);
+        return;
+      }
       roundBanner();
       $('date').value=today();
       const fromLink=param('point'), round=param('event');
