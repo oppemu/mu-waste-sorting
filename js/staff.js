@@ -547,10 +547,10 @@ const Staff = (() => {
   const normalizeUnit = s => s.normalize('NFKC').toLowerCase().replace(/[\s.\-]/g, '');
   const unitIndex = mahidolUnits.map(([name, ...aliases]) =>
     ({ name, terms: [name, ...aliases].map(normalizeUnit) }));
-  let pointSequence = 0;
+  let pointSequence = 0, pointPrefix = 'P', pointWidth = 2;
   function highestPoint(points) {
     return points.reduce((max, p) => {
-      const seq = /^P(\d{1,6})$/i.exec(p.id || '');
+      const seq = (pointPrefix ? /^P(\d{1,13})$/i : /^(\d{1,13})$/).exec(p.id || '');
       return seq ? Math.max(max, Number(seq[1])) : max;
     }, 0);
   }
@@ -655,6 +655,10 @@ const Staff = (() => {
     creating = newRound;
     const e = current();
     configBase = JSON.stringify(e);
+    const numericCodes = e.points.map(p => p.id).filter(id => /^\d{1,13}$/.test(id));
+    pointPrefix = numericCodes.length && !e.points.some(p => /^P\d+$/i.test(p.id)) ? '' : 'P';
+    pointWidth = pointPrefix ? 2 :
+      numericCodes.reduce((n,id) => id.startsWith('0') ? Math.max(n,id.length) : n,1);
     pointSequence = highestPoint(e.points);
     const used = new Set();
     if (!newRound) {
@@ -1199,7 +1203,7 @@ const Staff = (() => {
       case 'add-point': {
         const group = el('op-points');
         if (group.children.length >= 200) { notify('เพิ่มได้ไม่เกิน 200 จุดต่อรอบ', true); break; }
-        const id = 'P' + String(++pointSequence).padStart(2,'0');
+        const id = pointPrefix + String(++pointSequence).padStart(pointWidth,'0');
         group.insertAdjacentHTML('beforeend', pointEditor({ id, name:'', unit:'', categories: ['landfill'] }, false, true));
         el('op-config').dataset.dirty = '1';
         group.lastElementChild.querySelector('[name="point-name"]').focus();
