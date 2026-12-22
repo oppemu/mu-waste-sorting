@@ -40,6 +40,7 @@
   let setup=false;
   const welcoming=()=>!reportOnly && pane==='entry' && setup;
   const selectingRoundPoint=()=>reportOnly && pane==='entry' && setup;
+  let roundPointPurpose='entry';
   const hasShortcuts=()=>ev.open && ev.points.length>0 && ev.points.length<=10;
   const scoped=name=>prefix+name+':'+ev.id+':'+point.id;
   const get=(key,fallback)=>{
@@ -228,6 +229,7 @@
     show('round-point-picker',visible);
     show('details',!visible);
     if(!visible)return;
+    text('round-point-intro',roundPointPurpose==='sos'?'เลือกจุดที่ต้องการแจ้งเหตุ':'เลือกจุดที่ต้องการบันทึกน้ำหนัก');
     const list=$('round-point-list');
     const rows=ev.points.map(p=>`<li><button type="button" data-round-point="${esc(p.id)}" ${busy||!ev.open?'disabled':''}>
       <span class="round-point-pin" aria-hidden="true">${icon('pin',20)}</span>
@@ -250,7 +252,7 @@
     renderRoundPointPicker(picking);
     show('begin',welcome);
     if($('start-slot'))show('start-slot',welcome);
-    const canGoBack=!picking && !welcome && pane==='entry' && (!reportOnly || !!point);
+    const canGoBack=!picking && !welcome && (reportOnly ? !!point : pane==='entry');
     show('back',!reportOnly || canGoBack);
     if($('back').style)$('back').style.visibility=canGoBack?'visible':'hidden';
     $('back').setAttribute('aria-hidden',String(!canGoBack));
@@ -261,6 +263,7 @@
     show('shortcuts',choose);
     show('quick-points',choose);
     for(const id of ['latest','clear','entryTab','sosTab'])$(id).disabled=busy;
+    if(reportOnly)for(const id of ['entryTab','sosTab'])$(id).disabled=busy||!ev.open;
     show('savebar',!picking&&!welcome&&pane==='entry'&&!!point&&!!ev.open);
     if(!ev.open)text('detail-error','ขณะนี้ยังไม่รับข้อมูล');
     show('photo',photosEnabled&&!welcome&&pane==='entry'&&!!point&&!!ev.open);
@@ -276,16 +279,19 @@
     text('eventName',ev.name);text('eventDate',UI.date(ev.date)+(ev.endDate&&ev.endDate!==ev.date?' – '+UI.date(ev.endDate):''));
   }
   function tab(k) {
-    if(busy)return;
-    pane=k; clearErrors();
+    if(busy || (reportOnly && pendingAction))return;
+    if(reportOnly && (setup || !point)) {
+      setup=true;roundPointPurpose=k;pane='entry';
+    } else pane=k;
+    clearErrors();
     for(const id of ['entry','sos']) {
       $(id+'Tab').setAttribute('aria-pressed',String(k===id));
-      show(id==='entry'?'entry':id+'Card',k===id);
+      show(id==='entry'?'entry':id+'Card',pane===id);
     }
     if(!reportOnly && k==='entry' && !point) setup=true;
     shortPoints();
-    $('frame').classList.toggle('secondary',k!=='entry');
-    show('requests',k!=='entry');text('request-status','');$('receipt').innerHTML='';
+    $('frame').classList.toggle('secondary',pane!=='entry');
+    show('requests',pane!=='entry');text('request-status','');$('receipt').innerHTML='';
     setAvailability();renderTickets();readRequests();
     ($('student')?.parentElement?.classList?.contains('mu-app-card') ? $('student') : window).scrollTo(0,0);
     $('title').focus({preventScroll:true});
@@ -678,7 +684,7 @@
         text('round-picker-error','');
         setup=false;
         changePoint();
-        tab('entry');
+        tab(roundPointPurpose);
       });
       $('begin').onclick=()=>{
         if(!welcoming() || !detailsOK())return;
@@ -688,8 +694,9 @@
       };
       $('back').onclick=()=>{
         if(busy || pendingAction)return;
+        const previous = pane;
         setup=true;
-        tab('entry');
+        tab(reportOnly ? previous : 'entry');
       };
       $('recorder').oninput=storeDraft;$('date').oninput=storeDraft;
       $('clear').onclick=clearDraft;$('sort').onclick=save;$('latest').onclick=latest;$('photo').onclick=photo;
@@ -705,7 +712,7 @@
           if(!ev.points.some(p=>p.id===n.pointId))return;
           $('point').value=n.pointId; changePoint();
         }
-        tab(!reportOnly && n.kind==='sos'?'sos':'entry');
+        tab(n.kind==='sos'?'sos':'entry');
         if(n.kind==='weight'&&point&&get(scoped('latest'),null)?.id===n.id)latest();
         else if(n.kind==='photo') text('photo-status',n.title+' · '+point.name);
         else if(n.kind==='weight') note(n.title+' · '+n.detail);

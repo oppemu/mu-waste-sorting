@@ -622,3 +622,14 @@ body.mu-shell[data-report-only] .mu-app-card #student .hero:has(#back:not([hidde
  display:grid;grid-template-columns:44px minmax(0,1fr);gap:9px;align-items:start;
 }
 body.mu-shell[data-report-only] .mu-app-card #student .hero #back{margin:0}
+
+/* Keep both actions inside the same app card, below the reporting controls. */
+body.mu-shell[data-report-only] .mu-app-card{
+ --app-navbar:59px;--app-footer:calc(7px + var(--app-navbar));
+ grid-template-rows:auto minmax(0,1fr) var(--app-navbar) 7px;
+}
+body.mu-shell[data-report-only] .mu-app-card>#nav{height:var(--app-navbar)}
+body.mu-shell[data-report-only] .mu-app-card>.mu-theme-footer{grid-row:4}
+body.mu-shell[data-report-only] #sosTab .nav-label b{font:inherit}
+body.mu-shell[data-report-only] #sosTab .nav-label{display:flex;flex-wrap:wrap;column-gap:4px;justify-content:center}
+html.editing.tight body.mu-shell[data-report-only] .mu-app-card{--app-navbar:0px}

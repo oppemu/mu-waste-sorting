@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="assets/app180.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="native.css">
-  <link rel="stylesheet" href="clay.css?v=20261222-11">
+  <link rel="stylesheet" href="clay.css?v=20261222-12">
 </head>
 <body data-role="student" class="mu-shell" data-report-only="true">
   <div class="mu-app-card">
@@ -58,7 +58,7 @@
     <p id="intake-paused" class="error" role="status" hidden>ขณะนี้ยังไม่รับข้อมูล</p>
     <div id="frame" hidden>
       <section id="round-point-picker" aria-labelledby="title" hidden>
-        <p class="round-point-intro">เลือกจุดที่ต้องการบันทึกน้ำหนัก</p>
+        <p class="round-point-intro" id="round-point-intro">เลือกจุดที่ต้องการบันทึกน้ำหนัก</p>
         <p id="round-picker-error" class="error" role="alert"></p>
         <ul id="round-point-list"></ul>
       </section>
@@ -105,9 +105,9 @@
       </div>
     </div>
   </main>
-  <nav id="nav" aria-label="เมนูหลัก" hidden><div class="wrap">
-    <button id="entryTab" aria-pressed="true"><span><i data-icon="scale" data-model="scale"></i><span class="nav-label">บันทึกขยะ</span></span></button>
-    <button id="sosTab" aria-pressed="false"><span><i data-icon="help" data-model="beacon"></i><span class="nav-label">ขอความช่วยเหลือ</span></span></button>
+  <nav id="nav" aria-label="เมนูหลัก"><div class="wrap">
+    <button id="entryTab" aria-pressed="true" disabled><span><i data-icon="scale" data-model="scale"></i><span class="nav-label">บันทึกขยะ</span></span></button>
+    <button id="sosTab" aria-pressed="false" disabled><span><i data-icon="help" data-model="beacon"></i><span class="nav-label">ขอความช่วยเหลือ <b>SOS</b></span></span></button>
   </div></nav>
   <footer class="mu-theme-footer" aria-hidden="true"></footer>
   </div>
@@ -139,7 +139,7 @@
   <script src="js/gh-bridge.js?v=20261222-4"></script>
   <script src="js/live.js"></script>
   <script src="js/notices.js"></script>
-  <script src="js/app.js?v=20261222-11"></script>
+  <script src="js/app.js?v=20261222-12"></script>
   <script src="js/native.js"></script>
   <script src="js/install.js"></script>
   <script src="js/graphics.js"></script>
