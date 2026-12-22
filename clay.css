@@ -546,3 +546,52 @@ body.mu-shell[data-report-only] .mu-app-card #student .event #eventDate:not(:emp
  display:inline;content:'·';padding-right:6px;
 }
 body.mu-shell[data-report-only] .mu-app-card #student .event:not(:has(strong:not(:empty),#eventDate:not(:empty))){display:none}
+
+/* Theme rails belong to the single card, not to separate header/footer cards. */
+body.mu-shell[data-report-only] .mu-app-card{
+ --app-footer:7px;--mu-theme-rail:linear-gradient(90deg,#6843e1 0%,#9165f6 55%,#9fbd73 100%);
+ grid-template-rows:auto minmax(0,1fr) var(--app-footer);
+}
+body.mu-shell[data-report-only] .mu-app-card>.top::before{
+ content:'';position:absolute;inset:0 0 auto;height:5px;background:var(--mu-theme-rail);
+}
+body.mu-shell[data-report-only] .mu-app-card>.top{padding-top:5px}
+body.mu-shell[data-report-only] .mu-app-card>.mu-theme-footer{
+ grid-row:3;background:var(--mu-theme-rail);z-index:6;
+}
+body.mu-shell .mu-app-card .wordmark{column-gap:5px}
+body.mu-shell .mu-app-card .mu-division-mark{
+ flex:none;width:37px;height:33px;display:block;object-fit:cover;object-position:left center;
+}
+body.mu-shell .mu-app-card .mu-header-mascot{
+ flex:none;display:grid;place-items:center;width:46px;height:46px;min-height:44px;padding:0;
+ border:0;border-radius:12px;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+body.mu-shell .mu-app-card .mu-header-mascot svg{display:block;width:100%;height:100%;overflow:visible}
+body.mu-shell .mu-app-card .mu-header-mascot:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+body.mu-shell .mu-header-mascot.is-dancing svg{
+ transform-origin:50% 85%;animation:mu-mascot-dance 1.35s ease-in-out both;
+}
+.mu-header-mascot.is-dancing .arm-left,.mu-header-mascot.is-dancing .arm-right{
+ transform-box:fill-box;animation:mu-mascot-arm .31s ease-in-out 4 alternate;
+}
+.mu-header-mascot.is-dancing .arm-left{transform-origin:90% 25%}
+.mu-header-mascot.is-dancing .arm-right{transform-origin:10% 25%;animation-direction:alternate-reverse}
+@keyframes mu-mascot-dance{
+ 0%,100%{transform:translateY(0) rotate(0)}
+ 14%{transform:translate(-2px,-5px) rotate(-12deg) scale(1.05)}
+ 29%{transform:translate(2px,0) rotate(9deg) scale(1.08,.95)}
+ 46%{transform:translate(2px,-7px) rotate(10deg)}
+ 62%{transform:translate(-2px,0) rotate(-11deg) scale(1.08,.95)}
+ 81%{transform:translate(0,-4px) rotate(7deg)}
+}
+@keyframes mu-mascot-arm{from{transform:rotate(-19deg)}to{transform:rotate(21deg)}}
+@media(max-width:359px){
+ body.mu-shell .mu-app-card .mu-division-mark{width:30px;height:26px}
+ body.mu-shell .mu-app-card .mu-header-mascot{width:44px;height:44px}
+ body.mu-shell .mu-app-card .wordmark{column-gap:3px}
+ body.mu-shell .mu-app-card .brand-stack small{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ .mu-header-mascot.is-dancing :is(svg,.arm-left,.arm-right){animation:none!important}
+}
