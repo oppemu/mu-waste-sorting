@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="th">
+<head><base href="../">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>บันทึกข้อมูลจุดคัดแยกขยะครบวงจร · มหาวิทยาลัยมหิดล</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/app.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/app180.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="native.css">
+  <link rel="stylesheet" href="clay.css">
+<style>#demo-note{margin:.25rem auto .45rem;width:max-content;max-width:90%;padding:.3rem .7rem;border-radius:999px;position:relative;z-index:5;background:#e9e2fd;color:#3a2378;font:600 .8rem Anuphan,sans-serif;text-align:center}#welcome-install{display:none}</style></head>
+<body data-role="student">
+<p id="demo-note">โหมดตัวอย่าง · ไม่ส่งข้อมูลจริง</p>
+  <header class="top"><div class="wrap">
+    <div class="wordmark"><span class="mark" aria-hidden="true"></span><div>MU <em>Waste</em><small class="sr-only">มหาวิทยาลัยมหิดล</small></div></div>
+    <div class="tools">
+      <span id="mode">ข้อมูลจำลอง</span>
+      <button type="button" class="action-icon" id="bell" aria-label="การแจ้งเตือน" aria-haspopup="dialog" aria-controls="notifications" title="การแจ้งเตือน">
+        <i data-icon="bell" data-model="bell"></i><b id="bell-count" aria-hidden="true" hidden></b>
+      </button>
+      <button type="button" class="action-icon" id="preferences" aria-label="ตั้งค่าแอป" aria-haspopup="dialog" aria-controls="settings" title="ตั้งค่าแอป"><i data-icon="settings"></i></button>
+    </div>
+  </div></header>
+  <div id="network" role="status" hidden></div>
+  <main class="wrap setup" id="student">
+    <section class="hero">
+      <button type="button" id="back" class="action-icon" aria-label="กลับไปเลือกจุด" hidden><i data-icon="back"></i></button>
+      <button class="mascot" id="landscape" type="button" aria-label="มาสคอตกองกายภาพ" title="มาสคอตกองกายภาพ"></button>
+      <div class="hero-text">
+        <h1 id="title" tabindex="-1">ยินดีต้อนรับ</h1>
+        <div class="event"><span id="open">กำลังโหลด</span><strong id="eventName"></strong><span id="eventDate"></span></div>
+      </div>
+    </section>
+    <div id="fatal" class="error" role="alert" hidden></div>
+    <div id="frame" hidden>
+      <section id="details" class="panel">
+        <div class="fields">
+          <label class="field" id="recorder-field"><span>ผู้บันทึก</span><span class="control"><i data-icon="user"></i><input id="recorder" placeholder="ชื่อเล่น" autocomplete="off" maxlength="80" enterkeyhint="done" required></span></label>
+          <label class="field" id="date-field"><span>วันที่</span><span class="control"><i data-icon="calendar"></i><input id="date" type="date" required><span id="thai-date" aria-hidden="true"></span><i data-icon="down"></i></span></label>
+          <label class="field point-field" id="point-field"><span>ชื่อจุด</span><span class="control"><i data-icon="pin"></i><select id="point" aria-label="ชื่อจุด" required></select><i data-icon="down"></i></span></label>
+        </div>
+        <div id="quick-points" hidden>
+          <div class="picker-label" id="quick-label">ชื่อจุด</div>
+          <div id="shortcuts" role="group" aria-labelledby="quick-label" hidden></div>
+        </div>
+        <p id="point-name" class="hint" hidden></p>
+        <p id="detail-error" class="error" role="alert"></p>
+        <div id="start-slot" hidden>
+        <button type="button" id="begin" class="btn full" hidden><span>เริ่มบันทึก<i data-icon="arrow"></i></span></button>
+        <button type="button" id="welcome-install" class="text-action"><span data-icon="download"></span><span class="install-label">ติดตั้งแอป</span></button>
+        </div>
+        <div class="detail-actions">
+          <button id="latest" class="text-action"><span data-icon="history"></span>รายการล่าสุด</button>
+          <button type="button" id="photo" class="text-action" title="ถ่ายรูปหมู่ (หลักฐาน AT)" aria-label="ถ่ายรูปหมู่ (หลักฐาน AT)"><span data-icon="camera"></span>ถ่ายรูปหมู่ AT</button>
+        </div>
+        <p id="photo-status" role="status"></p>
+      </section>
+      <section id="entry" class="panel">
+        <div class="section-title"><h2>น้ำหนักขยะ</h2><span id="count-filled" aria-live="polite"></span></div>
+        <div id="types"></div>
+      </section>
+      <section id="sosCard" class="panel" hidden>
+        <h2>เลือกเหตุที่ต้องการแจ้ง</h2>
+        <div id="reasons"></div>
+      </section>
+      <section class="panel" id="requests" hidden>
+        <p role="status" id="request-status"></p>
+        <div id="receipt"></div>
+      </section>
+      <div class="savebar" id="savebar">
+        <div class="feedback"><span id="operation-state" role="status"></span><p id="sortNote" role="status"></p><p class="error" id="weight-error" role="alert"></p></div>
+        <div class="sum"><span>น้ำหนักรวม <b id="active-code"></b></span><div><output id="total">–</output> กก.</div></div>
+        <div class="draft"><span id="draft-state" role="status"></span><button id="clear" class="text-action" hidden>ล้างร่าง</button></div>
+        <button id="sort" class="btn" type="button"><span><span id="submit-label">บันทึกน้ำหนัก</span><i data-icon="check"></i></span></button>
+      </div>
+    </div>
+  </main>
+  <nav id="nav" aria-label="เมนูหลัก"><div class="wrap">
+    <button id="entryTab" aria-pressed="true"><span><i data-icon="scale" data-model="scale"></i>บันทึกขยะ</span></button>
+    <button id="sosTab" aria-pressed="false"><span><i data-icon="help" data-model="beacon"></i>ขอความช่วยเหลือ</span></button>
+  </div></nav>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <dialog id="notifications" class="sheet" aria-labelledby="notifications-title">
+    <div class="sheet-title"><h2 id="notifications-title">การแจ้งเตือน</h2><button type="button" class="action-icon" data-dismiss aria-label="ปิดการแจ้งเตือน"><i data-icon="close"></i></button></div>
+    <div class="notice-tools">
+      <button type="button" id="notice-all" aria-pressed="true">ทั้งหมด</button>
+      <button type="button" id="notice-unread" aria-pressed="false">ยังไม่อ่าน</button>
+      <button type="button" id="read-all">อ่านทั้งหมด</button>
+    </div>
+    <div id="notice-list"></div>
+  </dialog>
+  <dialog id="settings" class="sheet" aria-labelledby="pref-title">
+    <div class="sheet-title"><h2 id="pref-title">ตั้งค่าแอป</h2><button type="button" class="action-icon" data-dismiss aria-label="ปิดการตั้งค่า"><i data-icon="close"></i></button></div>
+    <div class="pref-row"><span>การเชื่อมต่อ</span><strong id="connection-status"></strong></div>
+    <button type="button" class="pref-row" role="switch" id="night" aria-checked="false">โหมดมืด<span class="switch" aria-hidden="true"></span></button>
+    <button type="button" class="pref-row" role="switch" id="large" aria-checked="false">ตัวอักษรใหญ่<span class="switch" aria-hidden="true"></span></button>
+    <button type="button" class="pref-row" role="switch" id="eco" aria-checked="false">ประหยัดพลังงาน 3D<span class="switch" aria-hidden="true"></span></button>
+    <button type="button" class="pref-row" role="switch" id="haptic" aria-checked="false" hidden>สั่นเมื่อแตะ<span class="switch" aria-hidden="true"></span></button>
+    <button type="button" class="pref-row" id="install"><span class="install-label">ติดตั้งแอป</span><span data-icon="download"></span></button>
+  </dialog>
+  <dialog id="install-info" aria-labelledby="install-title"><div class="sheet-title"><h2 id="install-title">ติดตั้งแอป</h2><button type="button" class="action-icon" data-dismiss aria-label="ปิด"><i data-icon="close"></i></button></div><p id="install-message"></p></dialog>
+  <div id="toast" role="status" hidden></div>
+  <script src="config.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/common.js"></script>
+  <script src="preview/fixture.js"></script>
+  <script src="js/live.js"></script>
+  <script src="js/notices.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/native.js"></script>
+  <script src="js/graphics.js"></script>
+  <script src="js/enhance.js"></script>
+</body>
+</html>
