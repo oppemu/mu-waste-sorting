@@ -453,3 +453,71 @@ body.mu-shell #student #sosCard .issue>span i{color:var(--accent-text)}
 body.mu-shell #student #requests:not(:has(#request-status:not(:empty),#receipt:not(:empty),.ticket)){margin:0;padding:0}
 body.mu-shell #intake-paused{margin:12px 0;background:var(--shell-surface);border:1px solid var(--shell-line);border-radius:15px;box-shadow:var(--shell-shadow);color:var(--shell-ink)}
 @media(max-width:379px){body.mu-shell #student #details .field{font-size:13px}}
+
+/* The student app is one physical surface, with an inner scrolling content area. */
+html:has(body.mu-shell .mu-app-card){overflow:hidden}
+body.mu-shell:has(.mu-app-card){margin:0;overflow:hidden}
+.mu-app-card{
+ --app-edge:12px;--app-footer:60px;--app-pad:16px;
+ position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+ width:min(420px,calc(100% - var(--app-edge)*2));min-width:0;
+ height:calc(100dvh - var(--app-edge)*2 - env(safe-area-inset-top,0px) - var(--safe-bottom) - var(--kb));
+ margin:calc(var(--app-edge) + env(safe-area-inset-top,0px)) auto 0;
+ border:1px solid var(--shell-line);border-radius:26px;background:var(--shell-surface);
+ box-shadow:0 16px 50px #4d338721;
+}
+body.mu-shell .mu-app-card>.top{
+ margin:0;padding:0 var(--app-pad);background:var(--shell-surface);
+ border-bottom:1px solid var(--shell-line);
+}
+body.mu-shell .mu-app-card>.top>.wrap{
+ width:100%;max-width:none;padding:5px 0;min-height:62px;margin:0;
+ border:0;border-radius:0;box-shadow:none;background:transparent;
+}
+body.mu-shell .mu-app-card>#student:is(.setup,.weighing,.service,:not(.setup)){
+ grid-row:2;min-height:0;display:block;width:auto;max-width:none;margin:0;
+ padding:12px var(--app-pad) 18px;overflow:auto;overscroll-behavior:contain;
+ scrollbar-width:thin;scrollbar-color:var(--shell-line) transparent;
+}
+body.mu-shell .mu-app-card>#student:has(#savebar:not([hidden])),
+body.mu-shell .mu-app-card>#student:has(#start-slot:not([hidden])){
+ padding-bottom:112px;scroll-padding-bottom:114px;
+}
+body.mu-shell .mu-app-card #student :is(#details,#entry,#sosCard,#requests){
+ width:100%;max-width:none;margin:0;box-shadow:none;border:0;border-radius:0;
+ background:transparent;padding:11px 0 0;
+}
+body.mu-shell .mu-app-card #student :is(#entry,#sosCard,#requests):not(:empty){
+ margin-top:12px;border-top:1px solid var(--shell-line);
+}
+body.mu-shell .mu-app-card #student #frame:not([hidden]){display:block}
+body.mu-shell .mu-app-card #student #details{border-top:1px solid var(--shell-line)}
+body.mu-shell .mu-app-card #student #details #details-title{margin-bottom:9px}
+body.mu-shell .mu-app-card #student #requests:not(:has(#request-status:not(:empty),#receipt:not(:empty),.ticket)){margin:0;padding:0;border:0}
+body.mu-shell .mu-app-card #intake-paused{border:0;box-shadow:none;background:var(--shell-tint)}
+body.mu-shell .mu-app-card>#nav{
+ grid-row:3;position:relative;inset:auto;margin:0;width:auto;max-width:none;transform:none;
+ height:var(--app-footer);padding:4px var(--app-pad);background:var(--shell-surface);
+ border-top:1px solid var(--shell-line);
+}
+body.mu-shell .mu-app-card #nav::before{display:none}
+body.mu-shell .mu-app-card #nav>.wrap{
+ width:100%;height:100%;margin:0;gap:6px;padding:0;box-shadow:none;
+ border:0;border-radius:0;background:transparent;
+}
+body.mu-shell .mu-app-card :is(#start-slot,#student #savebar){
+ position:absolute;z-index:5;grid-area:auto;inset:auto 0 var(--app-footer);width:100%;max-width:none;
+ transform:none;margin:0;padding-inline:var(--app-pad);
+ background:var(--shell-surface);border:0;border-top:1px solid var(--shell-line);
+ border-radius:0;box-shadow:0 -6px 16px #4939770c;
+}
+html.editing.tight .mu-app-card{--app-footer:0px}
+html.editing.tight body.mu-shell .mu-app-card>#nav{display:none}
+@media(max-width:560px){
+ .mu-app-card{--app-edge:6px;--app-pad:14px;border-radius:22px}
+}
+@media(max-width:359px){
+ .mu-app-card{--app-pad:11px}
+ body.mu-shell .mu-app-card>.top>.wrap{min-height:56px}
+}

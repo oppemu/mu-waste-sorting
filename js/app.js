@@ -196,7 +196,8 @@
       const floor=rail.left<bounds.right&&rail.right>bounds.left?rail.top:Infinity;
       const bottom=Math.min(top+(viewport?.height||window.innerHeight),floor);
       if(bounds.top<top+8||bounds.bottom>bottom-8)
-        window.scrollBy(0,(bounds.top+bounds.bottom-top-Math.max(bottom,top+64))/2);
+        ($('student')?.parentElement?.classList?.contains('mu-app-card') ? $('student') : window)
+          .scrollBy(0,(bounds.top+bounds.bottom-top-Math.max(bottom,top+64))/2);
     },110);
   }
   window.visualViewport?.addEventListener('resize',()=>ensureVisible(document.activeElement));
@@ -270,7 +271,7 @@
     $('frame').classList.toggle('secondary',k!=='entry');
     show('requests',k!=='entry');text('request-status','');$('receipt').innerHTML='';
     setAvailability();renderTickets();readRequests();
-    window.scrollTo(0,0);
+    ($('student')?.parentElement?.classList?.contains('mu-app-card') ? $('student') : window).scrollTo(0,0);
     $('title').focus({preventScroll:true});
   }
   async function save() {
@@ -576,15 +577,34 @@
     try{
       const init=await call('bootstrap'),updated=init.event;
       if(pendingAction||busy)return false;
+      const paused = $('intake-paused');
+      const samePoints = updated && ev.id===updated.id && JSON.stringify(updated.points)===JSON.stringify(ev.points);
+      if (paused && !updated?.open) {
+        ev.open=false;setAvailability();roundBanner();dialog.close();
+        show('fatal',false);
+        if (draft?.unsaved) {
+          text('detail-error','เก็บร่างในเครื่องไม่ได้ กรุณาอย่าเพิ่งปิดหน้านี้');
+        } else {
+          show('frame',false);show('intake-paused',true);
+        }
+        return true;
+      }
       if(JSON.stringify(ev)!==JSON.stringify(updated)||JSON.stringify(materials)!==JSON.stringify(init.materials)){
-        if(updated && ev.id===updated.id && JSON.stringify(updated.points)===JSON.stringify(ev.points)){
+        if(samePoints){
           ev=updated;materials=init.materials;roundBanner();setAvailability();
           if(!ev.open) {dialog.close();text('detail-error','ขณะนี้ยังไม่รับข้อมูล');}
-          else {clearErrors();renderTypes();renderTotal();}
+          else {
+            if (paused) show('intake-paused',false);
+            show('frame',true);clearErrors();renderTypes();renderTotal();
+          }
         }else{
           ev.open=false;setAvailability();roundBanner();dialog.close();
-          show('fatal',true);$('fatal').innerHTML='รอบหรือจุดเปลี่ยนแล้ว <button class="text-action" id="reload">โหลดข้อมูลใหม่</button>';
-          $('reload').onclick=()=>location.reload();
+          if (!draft?.unsaved) {
+            location.reload();
+            return true;
+          }
+          text('detail-error','เก็บร่างในเครื่องไม่ได้ กรุณาอย่าเพิ่งปิดหน้านี้');
+          return false;
         }
       }
       await readRequests(true);

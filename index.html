@@ -10,9 +10,10 @@
   <link rel="apple-touch-icon" href="assets/app180.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="native.css">
-  <link rel="stylesheet" href="clay.css?v=20261222-7">
+  <link rel="stylesheet" href="clay.css?v=20261222-8">
 </head>
 <body data-role="student" class="mu-shell">
+  <div class="mu-app-card">
   <header class="top"><div class="wrap">
     <div class="wordmark"><span class="mark" aria-hidden="true"></span><div class="brand-stack"><span>MU <em>Waste</em></span><small>มหาวิทยาลัยมหิดล</small></div></div>
     <div class="tools">
@@ -23,7 +24,6 @@
       <button type="button" class="action-icon" id="preferences" aria-label="ตั้งค่าแอป" aria-haspopup="dialog" aria-controls="settings" title="ตั้งค่าแอป"><i data-icon="settings"></i></button>
     </div>
   </div></header>
-  <div id="network" role="status" hidden></div>
   <main class="wrap setup" id="student">
     <section class="hero">
       <button type="button" id="back" class="action-icon" aria-label="กลับไปเลือกจุด" hidden><i data-icon="back"></i></button>
@@ -83,6 +83,8 @@
     <button id="entryTab" aria-pressed="true"><span><i data-icon="scale" data-model="scale"></i><span class="nav-label">บันทึกขยะ</span></span></button>
     <button id="sosTab" aria-pressed="false"><span><i data-icon="help" data-model="beacon"></i><span class="nav-label">ขอความช่วยเหลือ</span></span></button>
   </div></nav>
+  </div>
+  <div id="network" role="status" hidden></div>
   <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
   <dialog id="notifications" class="sheet" aria-labelledby="notifications-title">
     <div class="sheet-title"><h2 id="notifications-title">การแจ้งเตือน</h2><button type="button" class="action-icon" data-dismiss aria-label="ปิดการแจ้งเตือน"><i data-icon="close"></i></button></div>
@@ -110,7 +112,7 @@
   <script src="js/gh-bridge.js?v=20261222-4"></script>
   <script src="js/live.js"></script>
   <script src="js/notices.js"></script>
-  <script src="js/app.js?v=20261222-7"></script>
+  <script src="js/app.js?v=20261222-8"></script>
   <script src="js/native.js"></script>
   <script src="js/install.js"></script>
   <script src="js/graphics.js"></script>
