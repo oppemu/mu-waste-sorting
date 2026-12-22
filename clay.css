@@ -595,3 +595,30 @@ body.mu-shell .mu-header-mascot.is-dancing svg{
 @media(prefers-reduced-motion:reduce){
  .mu-header-mascot.is-dancing :is(svg,.arm-left,.arm-right){animation:none!important}
 }
+
+/* The first step lists only the points assigned to the current open round. */
+body.mu-shell[data-report-only] #round-point-picker{
+ margin:0;border-top:1px solid var(--shell-line);padding:12px 0;
+}
+body.mu-shell[data-report-only] .round-point-intro{
+ margin:0 0 9px;color:var(--muted);font-size:13px;
+}
+body.mu-shell[data-report-only] #round-point-list{
+ list-style:none;margin:0;padding:0;display:grid;gap:7px;
+}
+body.mu-shell[data-report-only] #round-point-list button{
+ display:grid;grid-template-columns:33px minmax(0,1fr) 19px;align-items:center;gap:10px;
+ width:100%;min-height:54px;padding:8px;border:1px solid var(--shell-line);border-radius:13px;
+ background:var(--soft);color:var(--ink);font:inherit;text-align:left;overflow-wrap:anywhere;
+}
+body.mu-shell[data-report-only] #round-point-list button:hover{border-color:var(--accent);background:var(--shell-tint)}
+body.mu-shell[data-report-only] #round-point-list :is(.round-point-pin,.round-point-arrow){
+ color:var(--accent-text);display:grid;place-items:center;
+}
+body.mu-shell[data-report-only] #round-point-list .round-point-pin{
+ height:33px;border-radius:9px;background:var(--shell-tint);
+}
+body.mu-shell[data-report-only] .mu-app-card #student .hero:has(#back:not([hidden])){
+ display:grid;grid-template-columns:44px minmax(0,1fr);gap:9px;align-items:start;
+}
+body.mu-shell[data-report-only] .mu-app-card #student .hero #back{margin:0}

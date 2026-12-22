@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="assets/app180.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="native.css">
-  <link rel="stylesheet" href="clay.css?v=20261222-10">
+  <link rel="stylesheet" href="clay.css?v=20261222-11">
 </head>
 <body data-role="student" class="mu-shell" data-report-only="true">
   <div class="mu-app-card">
@@ -50,13 +50,18 @@
       <button type="button" id="back" class="action-icon" aria-label="กลับไปเลือกจุด" hidden><i data-icon="back"></i></button>
       <button class="mascot" id="landscape" type="button" hidden aria-label="มาสคอตกองกายภาพ" title="มาสคอตกองกายภาพ"></button>
       <div class="hero-text">
-        <h1 id="title" tabindex="-1">รายงานการคัดแยกขยะ</h1>
+        <h1 id="title" tabindex="-1">เลือกจุดคัดแยกขยะ</h1>
         <div class="event"><span id="open" hidden aria-hidden="true"></span><strong id="eventName"></strong><span id="eventDate"></span></div>
       </div>
     </section>
     <div id="fatal" class="error" role="alert" hidden></div>
     <p id="intake-paused" class="error" role="status" hidden>ขณะนี้ยังไม่รับข้อมูล</p>
     <div id="frame" hidden>
+      <section id="round-point-picker" aria-labelledby="title" hidden>
+        <p class="round-point-intro">เลือกจุดที่ต้องการบันทึกน้ำหนัก</p>
+        <p id="round-picker-error" class="error" role="alert"></p>
+        <ul id="round-point-list"></ul>
+      </section>
       <section id="details" class="panel" aria-labelledby="details-title">
         <h2 class="mu-card-title" id="details-title">ข้อมูลการบันทึก</h2>
         <div class="fields">
@@ -134,7 +139,7 @@
   <script src="js/gh-bridge.js?v=20261222-4"></script>
   <script src="js/live.js"></script>
   <script src="js/notices.js"></script>
-  <script src="js/app.js?v=20261222-9"></script>
+  <script src="js/app.js?v=20261222-11"></script>
   <script src="js/native.js"></script>
   <script src="js/install.js"></script>
   <script src="js/graphics.js"></script>

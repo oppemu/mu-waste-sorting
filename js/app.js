@@ -39,6 +39,7 @@
   let ev,materials,issues,point,draft,pane='entry',busy=false,restored=false,previewURL='',pendingAction=false;
   let setup=false;
   const welcoming=()=>!reportOnly && pane==='entry' && setup;
+  const selectingRoundPoint=()=>reportOnly && pane==='entry' && setup;
   const hasShortcuts=()=>ev.open && ev.points.length>0 && ev.points.length<=10;
   const scoped=name=>prefix+name+':'+ev.id+':'+point.id;
   const get=(key,fallback)=>{
@@ -221,32 +222,46 @@
     }
     renderTypes();renderTotal();setAvailability();renderTickets();readRequests();
   }
+  function renderRoundPointPicker(visible) {
+    const picker=$('round-point-picker');
+    if(!picker)return;
+    show('round-point-picker',visible);
+    show('details',!visible);
+    if(!visible)return;
+    const list=$('round-point-list');
+    const rows=ev.points.map(p=>`<li><button type="button" data-round-point="${esc(p.id)}" ${busy||!ev.open?'disabled':''}>
+      <span class="round-point-pin" aria-hidden="true">${icon('pin',20)}</span>
+      <strong>${esc(p.name)}</strong><span class="round-point-arrow" aria-hidden="true">${icon('arrow',18)}</span>
+    </button></li>`).join('');
+    if(list.dataset.rendered!==rows) { list.innerHTML=rows; list.dataset.rendered=rows; }
+  }
   function setAvailability() {
     for(const id of ['point','date','recorder','sort','photo','begin']) $(id).disabled=busy||!ev?.open;
     document.querySelectorAll('#reasons button').forEach(n=>n.disabled=busy||!ev?.open);
     for(const n of tileFields())n.disabled=busy||!ev.open||!point;
-    const welcome=welcoming(), choose=hasShortcuts() && welcome;
+    const welcome=welcoming(), choose=hasShortcuts() && welcome, picking=selectingRoundPoint();
     const from=scene('capture');
     $('student').classList.toggle('setup',welcome);
     $('student').classList.toggle('service',pane!=='entry');
     $('student').classList.toggle('choose-point',!point);
     $('student').classList.toggle('weighing',!welcome && pane==='entry' && !!point && ev.open);
     document.documentElement.classList.toggle('home',welcome);
-    text('title',welcome?'ยินดีต้อนรับ':pane==='entry'?(reportOnly?'รายงานการคัดแยกขยะ':'บันทึกขยะ'):'ขอความช่วยเหลือ');
+    text('title',picking?'เลือกจุดคัดแยกขยะ':welcome?'ยินดีต้อนรับ':pane==='entry'?(reportOnly?'รายงานการคัดแยกขยะ':'บันทึกขยะ'):'ขอความช่วยเหลือ');
+    renderRoundPointPicker(picking);
     show('begin',welcome);
     if($('start-slot'))show('start-slot',welcome);
-    const canGoBack=!reportOnly && !welcome && pane==='entry';
-    show('back',!reportOnly);
+    const canGoBack=!picking && !welcome && pane==='entry' && (!reportOnly || !!point);
+    show('back',!reportOnly || canGoBack);
     if($('back').style)$('back').style.visibility=canGoBack?'visible':'hidden';
     $('back').setAttribute('aria-hidden',String(!canGoBack));
     $('back').disabled=busy||!canGoBack;
     show('point-field',!(welcome && choose));
     show('point-name',!!point&&point.name.length>18&&pane==='entry'&&!setup);
-    show('entry',!welcome && pane==='entry'&&!!tileFields().length&&ev.open);
+    show('entry',!picking&&!welcome && pane==='entry'&&!!tileFields().length&&ev.open);
     show('shortcuts',choose);
     show('quick-points',choose);
     for(const id of ['latest','clear','entryTab','sosTab'])$(id).disabled=busy;
-    show('savebar',!welcome&&pane==='entry'&&!!point&&!!ev.open);
+    show('savebar',!picking&&!welcome&&pane==='entry'&&!!point&&!!ev.open);
     if(!ev.open)text('detail-error','ขณะนี้ยังไม่รับข้อมูล');
     show('photo',photosEnabled&&!welcome&&pane==='entry'&&!!point&&!!ev.open);
     show('latest',!welcome&&pane==='entry'&&!!point);
@@ -640,9 +655,8 @@
       const fromLink=param('point'), round=param('event');
       const malformed=window.GAS_TEST!==true&&['point','event'].some(k=>vars.has(k)&&(!vars.get(k)||vars.getAll(k).length!==1));
       const mismatch=malformed||(round&&round!==ev.id);
-      const savedPoint = get(prefix+'point:'+ev.id,'');
-      const onlyPoint = reportOnly && ev.points.length===1 ? ev.points[0].id : '';
-      const initial=mismatch?'':fromLink||(ev.points.some(p=>p.id===savedPoint)?savedPoint:onlyPoint);
+      const savedPoint = reportOnly ? '' : get(prefix+'point:'+ev.id,'');
+      const initial=mismatch?'':fromLink||(ev.points.some(p=>p.id===savedPoint)?savedPoint:'');
       for(const pt of ev.points) {
         const key=prefix+'latest:'+ev.id+':'+pt.id;
         const old=get(key,null);
@@ -650,12 +664,22 @@
       }
       $('point').innerHTML='<option value="">เลือกจุดคัดแยก</option>'+ev.points.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');
       $('point').value=ev.points.some(p=>p.id===initial)?initial:'';
-      setup=!reportOnly && !$('point').value;
+      setup=!$('point').value;
       $('point').onchange=()=>{
-        if(!reportOnly && pane==='entry' && !$('point').value)setup=true;
+        if(pane==='entry' && !$('point').value)setup=true;
         changePoint();
         if(point)scene('point',$('point'));
       };
+      $('round-point-list')?.addEventListener('click',event=>{
+        const chosen=event.target.closest('button[data-round-point]');
+        if(!chosen || busy || pendingAction || !ev?.open || !selectingRoundPoint())return;
+        if(!ev.points.some(p=>p.id===chosen.dataset.roundPoint))return;
+        $('point').value=chosen.dataset.roundPoint;
+        text('round-picker-error','');
+        setup=false;
+        changePoint();
+        tab('entry');
+      });
       $('begin').onclick=()=>{
         if(!welcoming() || !detailsOK())return;
         setup=false;
@@ -686,7 +710,7 @@
         else if(n.kind==='photo') text('photo-status',n.title+' · '+point.name);
         else if(n.kind==='weight') note(n.title+' · '+n.detail);
       });
-      if(mismatch||(fromLink&&!point))text('detail-error','ลิงก์ไม่ตรงกับรอบนี้ กรุณาเลือกจุดใหม่');
+      if(mismatch||(fromLink&&!point))text(selectingRoundPoint()?'round-picker-error':'detail-error','ลิงก์ไม่ตรงกับรอบนี้ กรุณาเลือกจุดใหม่');
       window.addEventListener('online',()=>{if(draft){restored=true;renderTotal();}refresh();});
       window.addEventListener('offline',()=>{if(draft){restored=true;renderTotal();}});
       window.addEventListener('storage',e=>{
