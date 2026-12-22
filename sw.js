@@ -1,13 +1,15 @@
 // Cache only the static mock. Bump REVISION whenever any file below changes.
 // This worker never caches data returned by an API, handles POSTs or schedules retries.
 'use strict';
-const REVISION = 'v2-mobile-layout';
+const REVISION = 'v3-mobile-layout';
 const SCOPE = self.registration.scope;
 const PREFIX = 'mu-waste-sorting-shell:' + SCOPE + ':';
 const CACHE = PREFIX + REVISION;
 const appURL = file => new URL(file, SCOPE).href;
 const PAGES = new Set(['index.html', 'team.html', 'admin.html'].map(appURL));
+const VERSIONED = new Set(['config.js?v=20261222-2', 'clay.css?v=20261222-2', 'staff.css?v=20261222-2', 'js/staff.js?v=20261222-2'].map(appURL));
 const STATIC = new Set([
+  ...VERSIONED,
   ...PAGES,
   ...['landscape','scale','bell','beacon','check','pet','glass','plastic','skewer',
     'cutlery','fibre','food','water','landfill'].map(id => appURL('models/'+id+'.glb')),
@@ -39,15 +41,15 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   const base = url.origin + url.pathname;
-  let file = base;
+  let file = VERSIONED.has(request.url) ? request.url : base;
   if (request.mode === 'navigate') {
     // Only the page template is shared. The page itself validates event and point.
     if (file === SCOPE) file = appURL('index.html');
     if (!PAGES.has(file)) return;
-  } else if (url.search || !STATIC.has(file) || PAGES.has(file)) return;
+  } else if ((url.search && !VERSIONED.has(request.url)) || !STATIC.has(file) || PAGES.has(file)) return;
 
   // Prefer current VS Code edits online. No runtime writes, including QR URLs or user assets.
-  const revalidate = [appURL('config.js'), appURL('clay.css')].includes(file);
+  const revalidate = [appURL('config.js'), appURL('clay.css')].includes(base);
   event.respondWith(fetch(request, revalidate ? {cache: 'no-cache'} : {}).catch(async error => {
     const cached = await (await caches.open(CACHE)).match(file, {ignoreVary: true});
     if (!cached) throw error;
