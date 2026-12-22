@@ -39,10 +39,12 @@
   let ev,materials,issues,point,draft,pane='entry',busy=false,restored=false,previewURL='',pendingAction=false;
   let setup=false;
   const welcoming=()=>!reportOnly && pane==='entry' && setup;
-  const selectingRoundPoint=()=>reportOnly && pane==='entry' && setup;
+  let confirmedReporter='', preferredRoundPoint='';
+  const enteringReporter=()=>reportOnly && !confirmedReporter;
+  const selectingRoundPoint=()=>reportOnly && !!confirmedReporter && pane==='entry' && setup;
   let roundPointPurpose='entry';
   const hasShortcuts=()=>ev.open && ev.points.length>0 && ev.points.length<=10;
-  const scoped=name=>prefix+name+':'+ev.id+':'+point.id;
+  const scoped=name=>prefix+name+':'+ev.id+':'+point.id+(reportOnly?':reporter:'+encodeURIComponent(confirmedReporter):'');
   const get=(key,fallback)=>{
     try{return JSON.parse(localStorage.getItem(key)||'null')??fallback;}
     catch{return fallback;}
@@ -94,6 +96,7 @@
     clearErrors();
     if(!/^[1-9]\d{3}-\d{2}-\d{2}$/.test($('date').value) || !$('date').validity.valid) return invalid('detail-error','กรุณาระบุวันที่',$('date'));
     if(!pointOK())return false;
+    if(reportOnly && !confirmedReporter)return false;
     if(!$('recorder').value.trim())return invalid('detail-error','กรุณากรอกชื่อผู้บันทึก',$('recorder'));
     return true;
   }
@@ -213,9 +216,13 @@
     text('point-name',point ? point.name : '');
     text('photo-status','');text('request-status','');$('receipt').innerHTML='';
     if(!initial && prev && prev.id!==point?.id && draft){ $('date').value=today(); $('recorder').value=''; }
-    draft=point?get(scoped('draft'),null):null;
+    draft=point && !enteringReporter()?get(scoped('draft'),null):null;
     restored=!!draft;
-    if(draft){$('recorder').value=draft.recorder;$('date').value=draft.date;}
+    if(reportOnly)$('recorder').value=confirmedReporter;
+    if(draft){
+      if(!reportOnly)$('recorder').value=draft.recorder;
+      $('date').value=draft.date;
+    }
     if(point || !initial)put(prefix+'point:'+ev.id,point?.id);
     if(!initial && mock && (vars.has('point')||vars.has('event')) && location.protocol!=='file:'){
       const url=new URL(location.href); url.searchParams.delete('point');url.searchParams.delete('event');
@@ -226,14 +233,16 @@
   function renderRoundPointPicker(visible) {
     const picker=$('round-point-picker');
     if(!picker)return;
+    const naming=enteringReporter();
+    show('round-name-form',naming);
     show('round-point-picker',visible);
-    show('details',!visible);
+    show('details',!visible&&!naming);
     if(!visible)return;
     text('round-point-intro',roundPointPurpose==='sos'?'เลือกจุดที่ต้องการแจ้งเหตุ':'เลือกจุดที่ต้องการบันทึกน้ำหนัก');
     const list=$('round-point-list');
     const rows=ev.points.map(p=>`<li><button type="button" data-round-point="${esc(p.id)}" ${busy||!ev.open?'disabled':''}>
       <span class="round-point-pin" aria-hidden="true">${icon('pin',20)}</span>
-      <strong>${esc(p.name)}</strong><span class="round-point-arrow" aria-hidden="true">${icon('arrow',18)}</span>
+      <strong>${esc(p.name)}${p.id===preferredRoundPoint?' <small class="round-link-mark">จุดจากลิงก์</small>':''}</strong><span class="round-point-arrow" aria-hidden="true">${icon('arrow',18)}</span>
     </button></li>`).join('');
     if(list.dataset.rendered!==rows) { list.innerHTML=rows; list.dataset.rendered=rows; }
   }
@@ -241,30 +250,31 @@
     for(const id of ['point','date','recorder','sort','photo','begin']) $(id).disabled=busy||!ev?.open;
     document.querySelectorAll('#reasons button').forEach(n=>n.disabled=busy||!ev?.open);
     for(const n of tileFields())n.disabled=busy||!ev.open||!point;
-    const welcome=welcoming(), choose=hasShortcuts() && welcome, picking=selectingRoundPoint();
+    const welcome=welcoming(), choose=hasShortcuts() && welcome, picking=selectingRoundPoint(), naming=enteringReporter();
     const from=scene('capture');
     $('student').classList.toggle('setup',welcome);
     $('student').classList.toggle('service',pane!=='entry');
     $('student').classList.toggle('choose-point',!point);
     $('student').classList.toggle('weighing',!welcome && pane==='entry' && !!point && ev.open);
     document.documentElement.classList.toggle('home',welcome);
-    text('title',picking?'เลือกจุดคัดแยกขยะ':welcome?'ยินดีต้อนรับ':pane==='entry'?(reportOnly?'รายงานการคัดแยกขยะ':'บันทึกขยะ'):'ขอความช่วยเหลือ');
+    text('title',naming?'ยืนยันชื่อผู้คัดแยก':picking?'เลือกจุดคัดแยกขยะ':welcome?'ยินดีต้อนรับ':pane==='entry'?(reportOnly?'รายงานการคัดแยกขยะ':'บันทึกขยะ'):'ขอความช่วยเหลือ');
     renderRoundPointPicker(picking);
     show('begin',welcome);
     if($('start-slot'))show('start-slot',welcome);
-    const canGoBack=!picking && !welcome && (reportOnly ? !!point : pane==='entry');
+    const canGoBack=reportOnly ? !naming&&(picking||!!point) : !picking&&!welcome&&pane==='entry';
+    if(reportOnly)$('back').setAttribute('aria-label',picking?'กลับไปยืนยันชื่อ':'กลับไปเลือกจุด');
     show('back',!reportOnly || canGoBack);
     if($('back').style)$('back').style.visibility=canGoBack?'visible':'hidden';
     $('back').setAttribute('aria-hidden',String(!canGoBack));
     $('back').disabled=busy||!canGoBack;
     show('point-field',!(welcome && choose));
     show('point-name',!!point&&point.name.length>18&&pane==='entry'&&!setup);
-    show('entry',!picking&&!welcome && pane==='entry'&&!!tileFields().length&&ev.open);
+    show('entry',!naming&&!picking&&!welcome && pane==='entry'&&!!tileFields().length&&ev.open);
     show('shortcuts',choose);
     show('quick-points',choose);
     for(const id of ['latest','clear','entryTab','sosTab'])$(id).disabled=busy;
     if(reportOnly)for(const id of ['entryTab','sosTab'])$(id).disabled=busy||!ev.open;
-    show('savebar',!picking&&!welcome&&pane==='entry'&&!!point&&!!ev.open);
+    show('savebar',!naming&&!picking&&!welcome&&pane==='entry'&&!!point&&!!ev.open);
     if(!ev.open)text('detail-error','ขณะนี้ยังไม่รับข้อมูล');
     show('photo',photosEnabled&&!welcome&&pane==='entry'&&!!point&&!!ev.open);
     show('latest',!welcome&&pane==='entry'&&!!point);
@@ -280,7 +290,7 @@
   }
   function tab(k) {
     if(busy || (reportOnly && pendingAction))return;
-    if(reportOnly && (setup || !point)) {
+    if(reportOnly && (!confirmedReporter || setup || !point)) {
       setup=true;roundPointPurpose=k;pane='entry';
     } else pane=k;
     clearErrors();
@@ -350,7 +360,7 @@
     modal('ล้างร่างที่ยังไม่ส่ง?',who()+actions('confirm-clear','ล้างร่าง'));
     $('confirm-clear').onclick=()=>{
       if(put(scoped('draft'),null)){
-        draft=null;restored=false;$('recorder').value='';$('date').value=today();
+        draft=null;restored=false;$('recorder').value=reportOnly?confirmedReporter:'';$('date').value=today();
         clearErrors();renderTypes();renderTotal();dialog.close();
       }
     };
@@ -669,8 +679,27 @@
         if(old&&old.expiresAt<=Date.now())put(key,null);
       }
       $('point').innerHTML='<option value="">เลือกจุดคัดแยก</option>'+ev.points.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');
-      $('point').value=ev.points.some(p=>p.id===initial)?initial:'';
+      const validInitial=ev.points.some(p=>p.id===initial)?initial:'';
+      if(reportOnly)preferredRoundPoint=validInitial;
+      $('point').value=reportOnly?'':validInitial;
       setup=!$('point').value;
+      $('round-name-form')?.addEventListener('submit',event=>{
+        event.preventDefault();
+        if(!ev?.open || busy || pendingAction)return;
+        const input=$('reporter-name');
+        const reporter=input.value.normalize('NFC').trim();
+        if(!reporter){
+          text('round-name-error','กรุณากรอกชื่อผู้คัดแยก');input.focus();return;
+        }
+        if(reporter.length>80 || /[\u0000-\u001f\u007f]/.test(reporter)){
+          text('round-name-error','กรุณากรอกชื่อไม่เกิน 80 ตัวอักษร');input.focus();return;
+        }
+        text('round-name-error','');
+        confirmedReporter=reporter;
+        $('recorder').value=confirmedReporter;
+        setup=true;
+        tab(roundPointPurpose);
+      });
       $('point').onchange=()=>{
         if(pane==='entry' && !$('point').value)setup=true;
         changePoint();
@@ -680,6 +709,7 @@
         const chosen=event.target.closest('button[data-round-point]');
         if(!chosen || busy || pendingAction || !ev?.open || !selectingRoundPoint())return;
         if(!ev.points.some(p=>p.id===chosen.dataset.roundPoint))return;
+        if(draft?.unsaved && point?.id!==chosen.dataset.roundPoint){toast('เก็บร่างในเครื่องไม่ได้ กรุณาบันทึกก่อนเปลี่ยนจุด');return;}
         $('point').value=chosen.dataset.roundPoint;
         text('round-picker-error','');
         setup=false;
@@ -694,7 +724,16 @@
       };
       $('back').onclick=()=>{
         if(busy || pendingAction)return;
-        const previous = pane;
+        const previous = selectingRoundPoint()?roundPointPurpose:pane;
+        if(selectingRoundPoint()){
+          if(draft?.unsaved){toast('เก็บร่างในเครื่องไม่ได้ กรุณาบันทึกก่อนเปลี่ยนชื่อ');return;}
+          confirmedReporter='';
+          $('point').value='';
+          $('recorder').value='';
+          $('date').value=today();
+          point=null;draft=null;restored=false;
+          renderTypes();renderTotal();
+        }
         setup=true;
         tab(reportOnly ? previous : 'entry');
       };
@@ -706,7 +745,7 @@
       show('frame',true);changePoint(true);
       document.addEventListener('mu:notice', e=>{
         const n=e.detail;
-        if(!n||busy||pendingAction||n.eventId!==ev.id)return;
+        if(!n||busy||pendingAction||enteringReporter()||n.eventId!==ev.id)return;
         if(n.pointId)setup=false;
         if(n.pointId&&n.pointId!==point?.id){
           if(!ev.points.some(p=>p.id===n.pointId))return;
@@ -717,7 +756,7 @@
         else if(n.kind==='photo') text('photo-status',n.title+' · '+point.name);
         else if(n.kind==='weight') note(n.title+' · '+n.detail);
       });
-      if(mismatch||(fromLink&&!point))text(selectingRoundPoint()?'round-picker-error':'detail-error','ลิงก์ไม่ตรงกับรอบนี้ กรุณาเลือกจุดใหม่');
+      if(mismatch||(fromLink&&!validInitial))text(reportOnly?'round-picker-error':'detail-error','ลิงก์ไม่ตรงกับรอบนี้ กรุณาเลือกจุดใหม่');
       window.addEventListener('online',()=>{if(draft){restored=true;renderTotal();}refresh();});
       window.addEventListener('offline',()=>{if(draft){restored=true;renderTotal();}});
       window.addEventListener('storage',e=>{

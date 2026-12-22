@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="assets/app180.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="native.css">
-  <link rel="stylesheet" href="clay.css?v=20261222-13">
+  <link rel="stylesheet" href="clay.css?v=20261222-14">
 </head>
 <body data-role="student" class="mu-shell" data-report-only="true">
   <div class="mu-app-card">
@@ -42,7 +42,12 @@
       <button type="button" class="action-icon" id="bell" aria-label="การแจ้งเตือน" aria-haspopup="dialog" aria-controls="notifications" title="การแจ้งเตือน">
         <i data-icon="bell" data-model="bell"></i><b id="bell-count" aria-hidden="true" hidden></b>
       </button>
-      <button type="button" class="action-icon" id="preferences" aria-label="ตั้งค่าแอป" aria-haspopup="dialog" aria-controls="settings" title="ตั้งค่าแอป"><i data-icon="settings"></i></button>
+      <details class="mu-app-menu" id="app-menu">
+        <summary class="action-icon" aria-label="เปิดเมนู" title="เปิดเมนู"><span class="mu-menu-bars" aria-hidden="true"></span></summary>
+        <div class="mu-menu-panel">
+          <button type="button" id="preferences" aria-label="ตั้งค่าแอป" aria-haspopup="dialog" aria-controls="settings"><i data-icon="settings"></i>ตั้งค่าแอป</button>
+        </div>
+      </details>
     </div>
   </div></header>
   <main class="wrap" id="student">
@@ -50,13 +55,20 @@
       <button type="button" id="back" class="action-icon" aria-label="กลับไปเลือกจุด" hidden><i data-icon="back"></i></button>
       <button class="mascot" id="landscape" type="button" hidden aria-label="มาสคอตกองกายภาพ" title="มาสคอตกองกายภาพ"></button>
       <div class="hero-text">
-        <h1 id="title" tabindex="-1">เลือกจุดคัดแยกขยะ</h1>
+        <h1 id="title" tabindex="-1">ยืนยันชื่อผู้คัดแยก</h1>
         <div class="event"><span id="open" hidden aria-hidden="true"></span><strong id="eventName"></strong><span id="eventDate"></span></div>
       </div>
     </section>
     <div id="fatal" class="error" role="alert" hidden></div>
     <p id="intake-paused" class="error" role="status" hidden>ขณะนี้ยังไม่รับข้อมูล</p>
     <div id="frame" hidden>
+      <form id="round-name-form" aria-labelledby="title" hidden>
+        <label class="field"><span>ชื่อผู้คัดแยก</span>
+          <span class="control"><i data-icon="user"></i><input id="reporter-name" name="reporter-name" type="text" maxlength="80" autocomplete="name" enterkeyhint="next" placeholder="กรอกชื่อหรือชื่อเล่น" required></span>
+        </label>
+        <p id="round-name-error" class="error" role="alert"></p>
+        <button type="submit" id="confirm-reporter" class="btn"><span>ยืนยันชื่อ <i data-icon="arrow"></i></span></button>
+      </form>
       <section id="round-point-picker" aria-labelledby="title" hidden>
         <p class="round-point-intro" id="round-point-intro">เลือกจุดที่ต้องการบันทึกน้ำหนัก</p>
         <p id="round-picker-error" class="error" role="alert"></p>
@@ -65,7 +77,7 @@
       <section id="details" class="panel" aria-labelledby="details-title">
         <h2 class="mu-card-title" id="details-title">ข้อมูลการบันทึก</h2>
         <div class="fields">
-          <label class="field" id="recorder-field"><span>ผู้บันทึก</span><span class="control"><i data-icon="user"></i><input id="recorder" placeholder="ชื่อเล่น" autocomplete="off" maxlength="80" enterkeyhint="done" required></span></label>
+          <label class="field" id="recorder-field"><span>ชื่อผู้คัดแยก</span><span class="control"><i data-icon="user"></i><input id="recorder" placeholder="ชื่อผู้คัดแยก" autocomplete="off" maxlength="80" readonly required></span></label>
           <label class="field" id="date-field"><span>วันที่</span><span class="control"><i data-icon="calendar"></i><input id="date" type="date" required><span id="thai-date" aria-hidden="true"></span><i data-icon="down"></i></span></label>
           <label class="field point-field" id="point-field"><span>บริเวณที่ตั้งจุด</span><span class="control"><i data-icon="pin"></i><select id="point" aria-label="บริเวณที่ตั้งจุด" required></select><i data-icon="down"></i></span></label>
         </div>
@@ -139,11 +151,12 @@
   <script src="js/gh-bridge.js?v=20261222-4"></script>
   <script src="js/live.js"></script>
   <script src="js/notices.js"></script>
-  <script src="js/app.js?v=20261222-12"></script>
+  <script src="js/app.js?v=20261222-14"></script>
   <script src="js/native.js"></script>
   <script src="js/install.js"></script>
   <script src="js/graphics.js"></script>
   <script src="js/enhance.js"></script>
   <script src="js/header-mascot.js"></script>
+  <script src="js/student-menu.js"></script>
 </body>
 </html>
