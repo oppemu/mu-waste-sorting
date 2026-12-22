@@ -1,7 +1,7 @@
 // Cache only the static mock. Bump REVISION whenever any file below changes.
 // This worker never caches data returned by an API, handles POSTs or schedules retries.
 'use strict';
-const REVISION = 'v1-public';
+const REVISION = 'v2-mobile-layout';
 const SCOPE = self.registration.scope;
 const PREFIX = 'mu-waste-sorting-shell:' + SCOPE + ':';
 const CACHE = PREFIX + REVISION;
@@ -21,7 +21,7 @@ const STATIC = new Set([
 self.addEventListener('install', event => {
   // The previous complete cache remains available if the new shell fails to install.
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll([...STATIC].map(url =>
-    new Request(url, {cache: 'reload', credentials: 'omit', redirect: 'error'})))));
+    new Request(url, {cache: 'reload', credentials: 'omit', redirect: 'error'})))).then(()=>self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
@@ -47,7 +47,8 @@ self.addEventListener('fetch', event => {
   } else if (url.search || !STATIC.has(file) || PAGES.has(file)) return;
 
   // Prefer current VS Code edits online. No runtime writes, including QR URLs or user assets.
-  event.respondWith(fetch(request).catch(async error => {
+  const revalidate = [appURL('config.js'), appURL('clay.css')].includes(file);
+  event.respondWith(fetch(request, revalidate ? {cache: 'no-cache'} : {}).catch(async error => {
     const cached = await (await caches.open(CACHE)).match(file, {ignoreVary: true});
     if (!cached) throw error;
     return cached;

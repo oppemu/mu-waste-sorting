@@ -274,3 +274,67 @@ html.large #nav [data-model]{width:25px;height:25px}
  #landscape,#staff-landscape{cursor:default}
 }
 #student .feedback>span:not(:empty){margin-right:6px}
+
+/* Student form: one mobile-sized column on desktop, with the same control order.
+   Team/admin keep their own desktop workspace. */
+@media (min-width:621px) {
+ html:has(body[data-role=student]){--rail:378px;--rail-center:50%;--gutter:18px;--pad:16px}
+ body[data-role=student] .top>.wrap{width:calc(100% - 36px);max-width:var(--rail);min-height:66px}
+ body[data-role=student] #student,
+ body[data-role=student] #student.setup,
+ body[data-role=student] #student:not(.setup),
+ body[data-role=student] #student.weighing{display:block;width:calc(100% - 36px);max-width:var(--rail);padding:0 0 calc(var(--nav) + var(--dock) + 24px + var(--kb))}
+ body[data-role=student] #student.service{padding-bottom:calc(var(--nav) + 26px)}
+ body[data-role=student] #student #frame{display:block;margin-top:0}
+ body[data-role=student] #student .hero,
+ body[data-role=student] #student.weighing .hero,
+ body[data-role=student] #student.service .hero{flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;gap:5px;margin:0;padding:0 0 12px}
+ body[data-role=student] #student.service .hero-text{flex:1;width:auto}
+ body[data-role=student] #student.setup .hero{flex-direction:column;justify-content:center;text-align:center;gap:0;margin:0;padding:2px 0 18px}
+ body[data-role=student] #student #title{font-size:28px}
+ body[data-role=student] #student.service #title{font-size:26px}
+ body[data-role=student] #student.setup #title{font-size:34px}
+ body[data-role=student] #student .event{font-size:13px;justify-content:flex-start}
+ body[data-role=student] #student.setup .event{font-size:15px;justify-content:center}
+ body[data-role=student] #student:not(.setup) .event #eventDate{width:100%;padding-left:14px}
+ body[data-role=student] #student:not(.setup) #eventDate:not(:empty)::before{display:none}
+ body[data-role=student] #student.weighing #landscape{width:78px;height:78px}
+ body[data-role=student] #student.service .hero #landscape{order:2;width:86px;height:86px}
+ body[data-role=student] #student.setup #landscape{width:clamp(121px,calc(87vh - 518px - var(--safe-bottom) - env(safe-area-inset-top,0px)),244px);height:clamp(121px,calc(87vh - 518px - var(--safe-bottom) - env(safe-area-inset-top,0px)),244px);margin:0 auto 6px}
+ body[data-role=student] #student.setup #details{margin:0 auto;padding:4px 0 0}
+ body[data-role=student] #student:not(.setup) #details{padding:var(--pad);padding-bottom:5px}
+ body[data-role=student] #student .fields,
+ body[data-role=student] #student.weighing #details .fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}
+ body[data-role=student] #student.setup .fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+ body[data-role=student] #student #date-field i:last-child{display:none}
+ body[data-role=student] #student.setup .field .control input{height:53px}
+ body[data-role=student] #student.setup #quick-points{margin-top:16px}
+ body[data-role=student] #shortcuts button{min-height:48px}
+ body[data-role=student] #student #entry,body[data-role=student] #student.service #sosCard{margin-top:14px;padding:var(--pad)}
+ body[data-role=student] #student #entry .section-title{padding-bottom:13px}
+ body[data-role=student] #student .tile .surface{padding:7px 0}
+ body[data-role=student] #student .tile .material-icon{width:38px;height:38px}
+ body[data-role=student] #student .tile .input-row input{height:46px;min-height:48px}
+ body[data-role=student] #student #sort{grid-column:2;grid-row:1;margin:0}
+ body[data-role=student] .sheet{inset:auto 0 0;width:min(414px,100vw);max-width:100%;margin:0 auto;border-radius:22px 22px 0 0;padding-bottom:12px}
+ body[data-role=student] .sheet::before{content:'';display:block;width:45px;height:4px;background:var(--rule);border-radius:6px;margin:10px auto 0}
+ html.large body[data-role=student] #student .fields{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:621px) and (min-height:918px){
+ body[data-role=student] #student.setup .fields{grid-template-columns:minmax(0,1fr)}
+ body[data-role=student] #student.setup #date-field i:last-child{display:grid}
+ body[data-role=student] #student.setup #landscape{width:clamp(156px,calc(75vh - 531px - var(--safe-bottom) - env(safe-area-inset-top,0px)),235px);height:clamp(156px,calc(75vh - 531px - var(--safe-bottom) - env(safe-area-inset-top,0px)),235px)}
+}
+@media(min-width:621px) and (max-height:745px){
+ body[data-role=student] .top>.wrap{min-height:54px}
+ body[data-role=student] #student.setup .hero{padding:0 0 9px}
+ body[data-role=student] #student.setup #title{font-size:29px}
+ body[data-role=student] #student.setup .event{font-size:13px}
+ body[data-role=student] #student.setup #landscape{width:clamp(89px,calc(85vh - 442px - var(--safe-bottom) - env(safe-area-inset-top,0px)),175px);height:clamp(89px,calc(85vh - 442px - var(--safe-bottom) - env(safe-area-inset-top,0px)),175px)}
+ body[data-role=student] #student.setup .field .control input{height:48px}
+ body[data-role=student] #student.setup #quick-points{margin-top:9px}
+ body[data-role=student] #shortcuts button{min-height:44px}
+}
+@media(min-width:621px) and (max-height:560px){
+ body[data-role=student] #student.setup .hero #landscape{width:86px;height:86px}
+}

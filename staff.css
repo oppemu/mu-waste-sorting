@@ -361,3 +361,56 @@
  #staff.ops .op-tabs{padding:2px;gap:0}
  #staff.ops .op-types .btn>span{font-size:.84rem}
 }
+
+/* Admin: an activity header and a single coherent settings card.
+   The same sections stack without horizontal scrolling on phones. */
+body[data-role=admin] #staff.ops{
+ --op-gap:clamp(10px,2.3vw,22px); --op-pad:clamp(12px,2.4vw,24px);
+ margin-top:clamp(8px,1.8vw,24px)
+}
+body[data-role=admin] #staff.ops .op-event{
+ padding:var(--op-pad);border:var(--op-border);border-radius:var(--radius);
+ background:var(--white);box-shadow:var(--op-shadow);gap:12px
+}
+body[data-role=admin] #staff.ops .op-event>.op-spread:first-child{
+ justify-content:flex-start;flex-wrap:nowrap;gap:clamp(6px,1.5vw,12px)
+}
+body[data-role=admin] #staff.ops .op-title{font-size:clamp(1.32rem,3.6vw,2.2rem);margin-right:auto}
+body[data-role=admin] #staff.ops .op-mascot{width:clamp(37px,6vw,62px);margin:0;order:2}
+body[data-role=admin] #staff.ops #op-refresh{flex:none;order:3}
+body[data-role=admin] #staff.ops #op-event{border-top:var(--op-border);padding-top:10px}
+body[data-role=admin] #staff.ops .op-account-bar{min-height:0}
+body[data-role=admin] #staff.ops .op-tabs{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));width:100%;max-width:none;
+ border-radius:16px;box-shadow:none;padding:4px
+}
+body[data-role=admin] #staff.ops .op-tabs button{min-width:0;border-radius:12px;padding:2px 3px}
+body[data-role=admin] #staff.ops #op-config{gap:16px}
+body[data-role=admin] #staff.ops #op-config .op-round-head h2{font-size:clamp(1.16rem,3vw,1.5rem)}
+body[data-role=admin] #staff.ops .op-round-grid{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(10px,2vw,16px);align-items:start
+}
+body[data-role=admin] #staff.ops .op-round-section{
+ background:var(--paper);border:var(--op-border);border-radius:16px;min-width:0;
+ padding:clamp(10px,1.8vw,16px);align-content:start;gap:10px
+}
+body[data-role=admin] #staff.ops .op-round-section .op-section{margin:0;padding:0}
+body[data-role=admin] #staff.ops .op-round-dates{grid-template-columns:repeat(2,minmax(0,1fr))}
+body[data-role=admin] #staff.ops .op-round-actions{border-top:var(--op-border);padding-top:13px;gap:6px}
+body[data-role=admin] #staff.ops .op-round-actions .op-tools{justify-content:flex-end}
+body[data-role=admin] #staff.ops #op-config .op-editor{
+ border:var(--op-border);border-radius:12px;padding:9px;background:var(--white)
+}
+body[data-role=admin] #staff.ops .op-round-section>details{padding:8px 10px;background:var(--white);border-radius:12px}
+@media(max-width:720px){
+ body[data-role=admin] #staff.ops .op-round-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:430px){
+ body[data-role=admin] #staff.ops .op-tabs{grid-template-columns:repeat(auto-fit,minmax(47px,1fr))}
+ body[data-role=admin] #staff.ops .op-tabs button{font-size:.75rem}
+ body[data-role=admin] #staff.ops .op-tabs span{white-space:normal;overflow-wrap:anywhere;text-align:center}
+ body[data-role=admin] #staff.ops #op-refresh > span{font-size:.78rem;padding:6px 7px}
+ body[data-role=admin] #staff.ops .op-mascot{width:38px}
+ body[data-role=admin] #staff.ops .op-round-dates{grid-template-columns:minmax(0,1fr)}
+ body[data-role=admin] #staff.ops .op-round-actions .op-tools>*{flex:1 1 112px}
+}

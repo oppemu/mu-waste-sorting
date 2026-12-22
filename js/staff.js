@@ -529,35 +529,41 @@ const Staff = (() => {
     const locked = used.size ? 'readonly' : '';
     const startNew = !newRound && !e.open ? button('new', 'สร้างรอบใหม่', 'plus', 'lime') : '';
     el('op-pane').innerHTML = `
-      <h2 class="${newRound ? 'op-section' : 'sr-only'}">${newRound ? 'สร้างรอบใหม่' : 'ตั้งค่ารอบ'}</h2>
       <form id="op-config" class="op-stack" data-event="${esc(newRound ? UI.uuid() : e.id)}">
-        <div class="op-spread">${heading('01', 'กิจกรรม')}${startNew}</div>
-        ${field('ชื่อกิจกรรม', `<input id="event-name" value="${newRound ? '' : esc(e.name)}" maxlength="120" required ${locked}>`)}
-        <div class="op-fields">
-          ${field('วันเริ่มงาน', `<input type="date" id="event-date" value="${newRound ? UI.today() : esc(e.date)}" required ${locked}>`)}
-          ${field('วันสุดท้าย', `<input type="date" id="event-end" value="${newRound ? UI.today() : esc(e.endDate || e.date)}" required ${locked}>`)}
-          ${field('เตือนซ้ำหลัง (นาที)', `<input id="op-minutes" value="${e.reminderMinutes}" type="number" min="1" max="1440" step="1" required>`)}
+        <div class="op-spread op-round-head">
+          <h2>${newRound ? 'สร้างรอบใหม่' : 'ตั้งค่ารอบ'}</h2>
+          <div class="op-tools">${newRound ? '' : badge(e.open ? 'เปิดรอบ' : 'ปิดรอบ', e.open ? 'op-on' : '')}${startNew}</div>
         </div>
-        <label class="op-category">
-          <input id="op-zero" type="checkbox" ${!newRound && e.allowZero ? 'checked' : ''} ${locked ? 'disabled' : ''}>
-          <span>อนุญาตให้ส่ง 0 กก.</span>
-        </label>
-        <div class="op-spread">
+        <div class="op-round-grid">
+          <section class="op-round-section op-stack" aria-label="ข้อมูลกิจกรรม">
+            ${heading('01', 'กิจกรรม')}
+            ${field('ชื่อกิจกรรม', `<input id="event-name" value="${newRound ? '' : esc(e.name)}" maxlength="120" required ${locked}>`)}
+            <div class="op-fields op-round-dates">
+              ${field('วันเริ่มงาน', `<input type="date" id="event-date" value="${newRound ? UI.today() : esc(e.date)}" required ${locked}>`)}
+              ${field('วันสุดท้าย', `<input type="date" id="event-end" value="${newRound ? UI.today() : esc(e.endDate || e.date)}" required ${locked}>`)}
+            </div>
+            ${field('เตือนซ้ำหลัง (นาที)', `<input id="op-minutes" value="${e.reminderMinutes}" type="number" min="1" max="1440" step="1" required>`)}
+            <label class="op-category">
+              <input id="op-zero" type="checkbox" ${!newRound && e.allowZero ? 'checked' : ''} ${locked ? 'disabled' : ''}>
+              <span>อนุญาตให้ส่ง 0 กก.</span>
+            </label>
+          </section>
+          <section class="op-round-section op-stack" aria-label="จุดและประเภทขยะ">
+            <div class="op-spread">${heading('02', 'จุดและประเภทขยะ')}${button('add-point', 'เพิ่มจุด', 'plus')}</div>
+            <div id="op-points" class="op-rows">${e.points.map((p,i) => pointEditor(p, used.has(p.id), i === 0)).join('')}</div>
+            ${pointLinks(e)}
+          </section>
+        </div>
+        <div class="op-round-actions op-stack">
+          <p id="op-config-error" class="error" role="alert"></p>
           <div class="op-tools">
             <button class="btn" type="submit"><span>${icon('check')}${newRound ? 'สร้างรอบ' : 'บันทึกการตั้งค่า'}</span></button>
             ${newRound ? button('reset-config', 'ยกเลิก', 'close') : button('toggle', e.open ? 'ปิดรอบ' : 'เปิดรอบ', 'calendar', e.open ? 'light' : 'lime')}
+            ${!newRound ? button('reset-config', 'คืนค่าที่บันทึก', 'refresh') : ''}
           </div>
-          ${!newRound ? button('reset-config', 'คืนค่าที่บันทึก', 'refresh') : ''}
         </div>
-        <p id="op-config-error" class="error" role="alert"></p>
-        ${heading('02', 'จุดและประเภทขยะ')}
-        <div id="op-points" class="op-rows">${e.points.map((p,i) => pointEditor(p, used.has(p.id), i === 0)).join('')}</div>
-        <div class="op-tools">
-          ${button('add-point', 'เพิ่มจุด', 'plus')}
-          <button type="submit" class="btn"><span>${icon('check')}${newRound ? 'สร้างรอบ' : 'บันทึกการตั้งค่า'}</span></button>
-        </div>
-      </form>
-      ${pointLinks(e)}`;
+      </form>`;
+
   }
 
   function configPayload(toggle) {
